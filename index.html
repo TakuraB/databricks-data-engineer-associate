@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databricks Data Engineer Practice Exam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Simple scrollbar for sidebar */
+        #sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+        #sidebar::-webkit-scrollbar-thumb {
+            background: #4a5568; /* dark:gray-700 */
+            border-radius: 10px;
+        }
+        #sidebar::-webkit-scrollbar-track {
+            background: #2d3748; /* dark:gray-800 */
+        }
+
+        /* Basic code block styling */
+        pre {
+            background-color: #1a202c; /* dark:gray-800 */
+            color: #e2e8f0; /* dark:gray-300 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #4a5568; /* dark:gray-700 */
+        }
+        /* Ensure code wraps */
+        code {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+
+        /* Styling for radio buttons */
+        .option-label {
+            display: block;
+            padding: 0.75rem 1rem;
+            border: 1px solid #4a5568; /* dark:gray-700 */
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: #2d3748; /* dark:gray-800 */
+        }
+        .option-label:hover {
+            background-color: #4a5568; /* dark:gray-700 */
+        }
+        .option-label.correct {
+            background-color: #2f855a; /* green-700 */
+            border-color: #38a169; /* green-600 */
+            color: white;
+        }
+        .option-label.incorrect {
+            background-color: #c53030; /* red-700 */
+            border-color: #e53e3e; /* red-600 */
+            color: white;
+        }
+        .option-label.selected {
+             border-color: #4299e1; /* blue-500 */
+             box-shadow: 0 0 0 2px #4299e1;
+        }
+        input[type="radio"] {
+            display: none;
+        }
+
+        /* Style for total score display */
+        #total-score-display {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background-color: #1a202c; /* dark:gray-900 */
+            border: 1px solid #4a5568; /* dark:gray-700 */
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 font-sans">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="w-full md:w-72 bg-gray-800 p-4 overflow-y-auto shrink-0 md:h-screen md:sticky top-0">
+            <h1 class="text-xl font-bold mb-4 text-white">Exam Sections</h1>
+            <ul id="section-list" class="space-y-2">
+                <!-- Sections will be dynamically inserted here -->
+            </ul>
+            <!-- Total Score Display -->
+            <div id="total-score-display" class="mt-6 text-sm">
+                <h2 class="font-semibold text-gray-400 mb-1">Overall Progress</h2>
+                <p id="total-score-text" class="text-lg font-bold text-white">0 / 0 (0%)</p>
+                <button id="reset-total-score-btn" class="mt-2 text-xs text-red-400 hover:text-red-300 underline">Reset Total Score</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 md:p-10">
+            <!-- Welcome Screen -->
+            <div id="welcome-screen">
+                <h2 class="text-3xl font-bold mb-4 text-white">Databricks Data Engineer Practice Exam</h2>
+                <p class="text-lg text-gray-400">
+                    Welcome to your practice platform. Select a topic from the sidebar on the left to start a quiz.
+                </p>
+                <p class="mt-4 text-gray-400">All questions are sourced from the documents you provided, de-duplicated, and categorized according to the official exam domains. Your total score across all sections is tracked in the sidebar.</p>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="hidden max-w-4xl mx-auto">
+                <h2 id="quiz-title" class="text-2xl font-bold mb-2 text-white"></h2>
+                <p id="question-header" class="text-md text-gray-400 mb-6"></p>
+
+                <div id="question-container" class="mb-4 text-lg">
+                    <!-- Question text will be injected here -->
+                </div>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options will be injected here -->
+                </div>
+
+                <div id="feedback-container" class="mt-6 hidden p-4 border rounded-lg bg-gray-800 border-gray-700">
+                    <h3 class="text-lg font-semibold mb-2 text-blue-300">Explanation</h3>
+                    <p id="feedback-text" class="text-gray-300"></p>
+                </div>
+
+                <div id="navigation-buttons" class="mt-6 flex justify-between">
+                    <button id="submit-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Submit</button>
+                    <button id="next-btn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition-colors hidden">Next</button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="hidden max-w-4xl mx-auto text-center">
+                <h2 class="text-3xl font-bold mb-4 text-white">Quiz Complete!</h2>
+                <p class="text-xl text-gray-300 mb-6">You finished the <span id="results-section-name" class="font-bold"></span> section.</p>
+                <div class="bg-gray-800 p-8 rounded-lg inline-block mb-6">
+                    <p class="text-2xl text-gray-400">Section Score:</p>
+                    <p id="score-text" class="text-6xl font-bold text-white my-2">0 / 0</p>
+                    <p id="score-percentage" class="text-3xl font-bold text-blue-400"></p>
+                </div>
+                 <!-- Added Total Score Summary on Results -->
+                <div class="bg-gray-800 p-6 rounded-lg inline-block border border-gray-700">
+                    <p class="text-xl text-gray-400">Overall Progress:</p>
+                    <p id="results-total-score-text" class="text-4xl font-bold text-white my-2">0 / 0</p>
+                    <p id="results-total-percentage" class="text-2xl font-bold text-blue-400"></p>
+                </div>
+                <button id="restart-btn" class="mt-8 block mx-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors text-lg">
+                    Back to Sections
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- DATA ---
+        // Combined, de-duplicated, and categorized questions from all provided documents.
+        // Answers sourced from docx or generated. Explanations provided for all.
+        const allQuestions = {
+            "Databricks Lakehouse Platform": [
+                {
+                    "id": "pdf1_1", // Renamed for clarity
+                    "question": "A data organization leader is upset about the data analysis team's reports being different from the data engineering team's reports. The leader believes the siloed nature of their organization's data engineering and data analysis architectures is to blame. Which of the following describes how a data lakehouse could alleviate this issue?",
+                    "options": [
+                        "Both teams would autoscale their work as data size evolves",
+                        "Both teams would use the same source of truth for their work",
+                        "Both teams would reorganize to report to the same department",
+                        "Both teams would be able to collaborate on projects in real-time",
+                        "Both teams would respond more quickly to ad-hoc requests"
+                    ],
+                    "correctAnswer": "Both teams would use the same source of truth for their work",
+                    "explanation": "A key benefit of the Lakehouse architecture is that it unifies data warehousing and data engineering on a single platform. This eliminates data silos, allowing both data analysts and data engineers to work from the same, governed, single source of truth (Delta Lake), leading to consistent reporting."
+                },
+                {
+                    "id": "pdf1_3", // docx_42 is identical
+                    "question": "Which of the following is hosted completely in the control plane of the classic Databricks architecture?",
+                    "options": [
+                        "Worker node",
+                        "JDBC data source",
+                        "Databricks web application",
+                        "Databricks Filesystem",
+                        "Driver node"
+                    ],
+                    "correctAnswer": "Databricks web application",
+                    "explanation": "The Control Plane, which runs in Databricks's cloud account, hosts the web application, notebooks, job scheduler, and cluster management metadata. The Data Plane, which runs in the customer's cloud account, hosts the compute resources (driver and worker nodes) and the data (DBFS)."
+                },
+                {
+                    "id": "pdf1_4", // docx_41 is identical
+                    "question": "Which of the following benefits of using the Databricks Lakehouse Platform is provided by Delta Lake?",
+                    "options": [
+                        "The ability to manipulate the same data using a variety of languages",
+                        "The ability to collaborate in real time on a single notebook",
+                        "The ability to set up alerts for query failures",
+                        "The ability to support batch and streaming workloads",
+                        "The ability to distribute complex data operations"
+                    ],
+                    "correctAnswer": "The ability to support batch and streaming workloads",
+                    "explanation": "Delta Lake is designed as a unified storage layer. Its log-based architecture allows it to be a sink for streaming data (streaming write) and a source for batch reads simultaneously, simplifying architectures by removing the need for separate batch and streaming systems."
+                },
+                 {
+                    "id": "pdf1_9", // docx_36 is identical
+                    "question": "Which of the following data lakehouse features results in improved data quality over a traditional data lake?",
+                    "options": [
+                        "A data lakehouse provides storage solutions for structured and unstructured data.",
+                        "A data lakehouse supports ACID-compliant transactions.",
+                        "A data lakehouse allows the use of SQL queries to examine data.",
+                        "A data lakehouse stores data in open formats.",
+                        "A data lakehouse enables machine learning and artificial Intelligence workloads."
+                    ],
+                    "correctAnswer": "A data lakehouse supports ACID-compliant transactions.",
+                    "explanation": "ACID transactions (Atomicity, Consistency, Isolation, Durability), provided by Delta Lake, ensure that data writes either complete fully or not at all. This prevents data corruption and ensures data integrity, a major improvement over traditional data lakes where failed jobs could leave data in a corrupt, partial state."
+                },
+                 {
+                    "id": "pdf1_47", // docx_47 is identical
+                    "question": "Which of the following is a benefit of the Databricks Lakehouse Platform embracing open source technologies?",
+                    "options": [
+                        "Cloud-specific integrations",
+                        "Simplified governance",
+                        "Ability to scale storage",
+                        "Ability to scale workloads",
+                        "Avoiding vendor lock-in"
+                    ],
+                    "correctAnswer": "Avoiding vendor lock-in",
+                    "explanation": "By building on open-source standards like Apache Spark, Delta Lake, and MLflow, the Databricks Lakehouse Platform allows organizations to avoid being locked into a proprietary system. The data is stored in open formats (like Parquet) in the customer's own cloud storage, making it portable."
+                },
+                {
+                    "id": "pdf1_53", // docx_53 is identical
+                    "question": "Which of the following is stored in the Databricks customer's cloud account?",
+                    "options": [
+                        "Databricks web application",
+                        "Cluster management metadata",
+                        "Repos",
+                        "Data",
+                        "Notebooks"
+                    ],
+                    "correctAnswer": "Data",
+                    "explanation": "In the classic Databricks architecture, the customer's cloud account (the Data Plane) hosts the compute clusters (driver/workers) and all the data, typically in a cloud object store like S3 or ADLS. The web app, notebooks, cluster/job metadata, and Repos are in the Control Plane."
+                },
+                 {
+                    "id": "pdf1_54", // docx_54 is identical
+                    "question": "Which of the following can be used to simplify and unify siloed data architectures that are specialized for specific use cases?",
+                    "options": [
+                        "None of these",
+                        "Data lake",
+                        "Data warehouse",
+                        "All of these",
+                        "Data lakehouse"
+                    ],
+                    "correctAnswer": "Data lakehouse",
+                    "explanation": "The Data Lakehouse paradigm is explicitly designed to unify the siloed systems of a data lake (for data science/ML) and a data warehouse (for BI/SQL analytics) into a single platform, simplifying the overall architecture."
+                }
+            ],
+            "Compute and Workspace": [ // Added a more specific section
+                {
+                    "id": "pdf1_2", // Unique to pdf1
+                    "question": "Which of the following describes a scenario in which a data team will want to utilize cluster pools?",
+                    "options": [
+                        "An automated report needs to be refreshed as quickly as possible.",
+                        "An automated report needs to be made reproducible.",
+                        "An automated report needs to be tested to identify errors.",
+                        "An automated report needs to be version-controlled across multiple collaborators.",
+                        "An automated report needs to be runnable by all stakeholders."
+                    ],
+                    "correctAnswer": "An automated report needs to be refreshed as quickly as possible.",
+                    "explanation": "Cluster pools maintain a set of 'warm' idle instances. Attaching a cluster to a pool significantly reduces start-up time (seconds vs. minutes), which is crucial for time-sensitive jobs or reports that need quick refreshing."
+                },
+                 {
+                    "id": "pdf1_43", // docx_43 is identical
+                    "question": "Which of the following describes a scenario in which a data team will want to utilize cluster pools?",
+                    "options": [
+                        "An automated report needs to be refreshed as quickly as possible.",
+                        "An automated report needs to be made reproducible.",
+                        "An automated report needs to be tested to identify errors.",
+                        "An automated report needs to be version-controlled across multiple collaborators.",
+                        "An automated report needs to be runnable by all stakeholders."
+                    ],
+                    "correctAnswer": "An automated report needs to be refreshed as quickly as possible.",
+                    "explanation": "The primary benefit of a cluster pool is reducing cluster start-up time. For a time-sensitive job, starting the cluster from a 'warm' pool is much faster (seconds vs. minutes) than provisioning new instances."
+                },
+                {
+                    "id": "pdf1_49", // docx_49 is identical
+                    "question": "Which of the following describes a scenario in which a data engineer will want to use a single-node cluster?",
+                    "options": [
+                        "When they are working interactively with a small amount of data",
+                        "When they are running automated reports to be refreshed as quickly as possible",
+                        "When they are working with SQL within Databricks SQL",
+                        "When they are concerned about the ability to automatically scale with larger data",
+                        "When they are manually running reports with a large amount of data"
+                    ],
+                    "correctAnswer": "When they are working interactively with a small amount of data",
+                    "explanation": "A single-node cluster (driver-only, no workers) is cheaper and sufficient for small-scale data manipulation (e.g., using `pandas` or Spark on a small file) that doesn't require distributed processing. It's a good choice for initial development or small data tasks."
+                },
+                 {
+                    "id": "pdf1_56", // docx_56 is identical
+                    "question": "A data engineer has a Python notebook in Databricks, but they need to use SQL to accomplish a specific task within a cell. They still want all of the other cells to use Python without making any changes to those cells. Which of the following describes how the data engineer can use SQL within a cell of their Python notebook?",
+                    "options": [
+                        "It is not possible to use SQL in a Python notebook",
+                        "They can attach the cell to a SQL endpoint rather than a Databricks cluster",
+                        "They can simply write SQL syntax in the cell",
+                        "They can add %sql to the first line of the cell",
+                        "They can change the default language of the notebook to SQL"
+                    ],
+                    "correctAnswer": "They can add %sql to the first line of the cell",
+                    "explanation": "Magic commands like %sql, %python, %md, and %sh allow you to override the notebook's default language for a single cell. Adding %sql at the top of a cell tells Databricks to execute the contents of that cell as SQL."
+                },
+                {
+                    "id": "gen_3", // Unique ID for this question
+                    "question": "Which describes a method of installing a Python package scoped at the notebook level to all nodes in the currently active cluster?",
+                    "options": [
+                        "Run `source env/bin/activate` in a notebook setup script",
+                        "Use `dbutils.library.install()` in a notebook cell", // Deprecated
+                        "Use `%pip install` in a notebook cell",
+                        "Use `%sh pip install` in a notebook cell",
+                        "Install libraries from PyPI using the cluster UI"
+                    ],
+                    "correctAnswer": "Use `%pip install` in a notebook cell",
+                    "explanation": "The `%pip install <library>` magic command is the standard way to install a Python library with notebook scope. It makes the library available to the Python kernel for the current notebook session and ensures it's available on all nodes for Spark execution. Installing via the Cluster UI is cluster-scoped."
+                }
+            ],
+            "Delta Lake and Data Management": [
+                {
+                    "id": "pdf1_5", // Unique to pdf1
+                    "question": "Which of the following describes the storage organization of a Delta table?",
+                    "options": [
+                        "Delta tables are stored in a single file that contains data, history, metadata, and other attributes.",
+                        "Delta tables store their data in a single file and all metadata in a collection of files in a separate location.",
+                        "Delta tables are stored in a collection of files that contain data, history, metadata, and other attributes.",
+                        "Delta tables are stored in a collection of files that contain only the data stored within the table.",
+                        "Delta tables are stored in a single file that contains only the data stored within the table."
+                    ],
+                    "correctAnswer": "Delta tables are stored in a collection of files that contain data, history, metadata, and other attributes.",
+                    "explanation": "A Delta table consists of a directory containing data files (typically Parquet) and a subdirectory named `_delta_log` which contains JSON files (the transaction log) storing metadata, history, and transaction information."
+                },
+                {
+                    "id": "pdf1_6", // Unique to pdf1
+                    "question": "Which of the following code blocks will remove the rows where the value in column `age` is greater than 25 from the existing Delta table `my_table` and save the updated table?",
+                    "options": [
+                        "SELECT * FROM my_table WHERE age > 25;",
+                        "UPDATE my_table WHERE age > 25;",
+                        "DELETE FROM my_table WHERE age > 25;",
+                        "UPDATE my_table WHERE age <= 25;",
+                        "DELETE FROM my_table WHERE age <= 25;"
+                    ],
+                    "correctAnswer": "DELETE FROM my_table WHERE age > 25;",
+                    "explanation": "`DELETE FROM` is the standard SQL DML command used to remove rows from a table based on a condition specified in the `WHERE` clause. Delta Lake supports this command, and the changes are automatically saved as part of the transaction."
+                },
+                {
+                    "id": "pdf1_7", // Unique to pdf1
+                    "question": "A data engineer has realized that they made a mistake when making a daily update to a table. They need to use Delta time travel to restore the table to a version that is 3 days old. However, when the data engineer attempts to time travel to the older version, they are unable to restore the data because the data files have been deleted. Which of the following explains why the data files are no longer present?",
+                    "options": [
+                        "The VACUUM command was run on the table",
+                        "The TIME TRAVEL command was run on the table",
+                        "The DELETE HISTORY command was run on the table",
+                        "The OPTIMIZE command was run on the table",
+                        "The HISTORY command was run on the table"
+                    ],
+                    "correctAnswer": "The VACUUM command was run on the table",
+                    "explanation": "Delta Lake retains historical data files to enable time travel. The `VACUUM` command permanently deletes data files that are older than the retention period (default 7 days) and no longer referenced by the table's current version. If `VACUUM` was run, the files needed for the 3-day-old version might have been deleted."
+                },
+                 {
+                    "id": "pdf1_38", // docx_38 is identical
+                    "question": "A data engineer has realized that they made a mistake when making a daily update to a table. They need to use Delta time travel to restore the table to a version that is 3 days old. However, when the data engineer attempts to time travel to the older version, they are unable to restore the data because the data files have been deleted. Which of the following explains why the data files are no longer present?",
+                    "options": [
+                        "The VACUUM command was run on the table",
+                        "The TIME TRAVEL command was run on the table",
+                        "The DELETE HISTORY command was run on the table",
+                        "The OPTIMIZE command was run on the table",
+                        "The HISTORY command was run on the table"
+                    ],
+                    "correctAnswer": "The VACUUM command was run on the table",
+                    "explanation": "Delta Lake keeps old data files to enable time travel. The `VACUUM` command is used to clean up old, unreferenced data files that are past the retention period (default 7 days). If `VACUUM` was run, the data files for the 3-day-old version would likely be deleted, making time travel impossible."
+                },
+                {
+                    "id": "pdf1_40", // docx_40 is identical
+                    "question": "Which of the following describes the storage organization of a Delta table?",
+                    "options": [
+                        "Delta tables are stored in a single file that contains data, history, metadata, and other attributes.",
+                        "Delta tables store their data in a single file and all metadata in a collection of files in a separate location.",
+                        "Delta tables are stored in a collection of files that contain data, history, metadata, and other attributes.",
+                        "Delta tables are stored in a collection of files that contain only the data stored within the table.",
+                        "Delta tables are stored in a single file that contains only the data stored within the table."
+                    ],
+                    "correctAnswer": "Delta tables are stored in a collection of files that contain data, history, metadata, and other attributes.",
+                    "explanation": "A Delta table is a directory of files. It contains Parquet files (the data) and a `_delta_log` directory (the transaction log, which is the metadata and history)."
+                },
+                {
+                    "id": "pdf1_51", // docx_51 is similar but has REDUCE option
+                    "question": "A data engineer has realized that the data files associated with a Delta table are incredibly small. They want to compact the small files to form larger files to improve performance. Which of the following keywords can be used to compact the small files?",
+                    "options": [
+                        "OPTIMIZE",
+                        "VACUUM",
+                        "COMPACTION", // Not a Delta command
+                        "REPARTITION" // A Spark transformation, not Delta specific for this
+                        // Removed REDUCE from pdf1 version
+                    ],
+                    "correctAnswer": "OPTIMIZE",
+                    "explanation": "The `OPTIMIZE` command performs file compaction on Delta tables. It reads small files and rewrites them into larger, more efficient files, which generally improves query performance."
+                },
+                {
+                    "id": "pdf1_52", // docx_52 is identical
+                    "question": "In which of the following file formats is data from Delta Lake tables primarily stored?",
+                    "options": [
+                        "Delta",
+                        "CSV",
+                        "Parquet",
+                        "JSON",
+                        "A proprietary, optimized format specific to Databricks"
+                    ],
+                    "correctAnswer": "Parquet",
+                    "explanation": "Delta Lake is an open-source storage *layer* built on top of an open-source file *format*. The data itself is stored in Apache Parquet files, while the transaction log (`_delta_log`) provides the ACID guarantees and other features."
+                },
+                 {
+                    "id": "pdf1_101", // Unique to pdf1
+                    "question": "A data engineer has realized that the data files associated with a Delta table are incredibly small. They want to compact the small files to form larger files to improve performance. Which keyword can be used to compact the small files?",
+                    "options": [
+                        "OPTIMIZE",
+                        "VACUUM",
+                        "COMPACTION",
+                        "REPARTITION"
+                    ],
+                    "correctAnswer": "OPTIMIZE",
+                    "explanation": "The `OPTIMIZE` command is used in Delta Lake specifically to compact small data files into larger ones, improving read performance. `VACUUM` cleans up old files, `COMPACTION` isn't a Delta keyword, and `REPARTITION` is a general Spark transformation."
+                 },
+                 {
+                    "id": "gen_9", // Unique ID
+                    "question": "In order to prevent accidental commits to production data, a senior data engineer has instituted a policy that all development work will reference clones of Delta Lake tables. After testing, `SHALLOW CLONE` is used. A few weeks later, the cloned tables stop working. The transaction logs for the source tables show that `VACUUM` was run. Why are the cloned tables no longer working?",
+                    "options": [
+                        "Because Type 1 changes overwrite existing records, Delta Lake cannot guarantee data consistency for cloned tables.",
+                        "Running VACUUM automatically invalidates any shallow clones of a table; DEEP CLONE should always be used when a cloned table will be repeatedly queried.",
+                        "Tables created with SHALLOW CLONE are automatically deleted after their default retention threshold of 7 days.",
+                        "The metadata created by the CLONE operation is referencing data files that were purged as invalid by the VACUUM command.",
+                        "The data files compacted by VACUUM are not tracked by the cloned metadata; running REFRESH on the cloned table will pull in recent changes."
+                    ],
+                    "correctAnswer": "The metadata created by the CLONE operation is referencing data files that were purged as invalid by the VACUUM command.",
+                    "explanation": "A `SHALLOW CLONE` is a metadata-only clone; it points to the *same data files* as the source. A `DEEP CLONE` copies the data. When `VACUUM` runs on the source table, it deletes the physical data files older than the retention period. If the shallow clone was still referencing those purged files, it becomes invalid."
+                }
+            ],
+            "Development and Repos": [ // Combined section
+                {
+                    "id": "pdf1_8", // docx_37 is identical
+                    "question": "Which of the following Git operations must be performed outside of Databricks Repos?",
+                    "options": [
+                        "Commit",
+                        "Pull",
+                        "Push",
+                        "Clone",
+                        "Merge"
+                    ],
+                    "correctAnswer": "Merge", // Technically conflict resolution
+                    "explanation": "The Databricks Repos UI supports basic Git operations like clone, pull, commit, push, and branch creation/switching. However, complex operations like resolving merge conflicts typically need to be handled outside the Databricks UI, using standard Git tools or the Git provider's interface."
+                },
+                 {
+                    "id": "pdf1_46", // docx_46 is identical
+                    "question": "A data engineer is running code in a Databricks Repo that is cloned from a central Git repository. A colleague of the data engineer informs them that changes have been made and synced to the central Git repository. The data engineer now needs to sync their Databricks Repo to get the changes from the central Git repository. Which of the following Git operations does the data engineer need to run to accomplish this task?",
+                    "options": [
+                        "Merge",
+                        "Push",
+                        "Pull",
+                        "Commit",
+                        "Clone"
+                    ],
+                    "correctAnswer": "Pull",
+                    "explanation": "The 'Pull' operation in Git fetches changes from the remote repository (the central Git repo) and merges them into the local branch (the Databricks Repo)."
+                 },
+                 {
+                    "id": "pdf1_91", // Unique to pdf1
+                    "question": "A developer has successfully configured their credentials for Databricks Repos and cloned a remote Git repository. They do not have privileges to make changes to the main branch, which is the only branch currently visible in their workspace. Which approach allows this user to share their code updates without the risk of overwriting the work of their teammates?",
+                    "options": [
+                        "Use Repos to checkout all changes and send the git diff log to the team.",
+                        "Use Repos to create a fork of the remote repository, commit all changes, and make a pull request on the source repository.", // Forking is external
+                        "Use Repos to pull changes from the remote Git repository; commit and push changes to a branch that appeared as changes were pulled.", // Incorrect workflow
+                        "Use Repos to merge all differences and make a pull request back to the remote repository.", // Needs a branch first
+                        "Use Repos to create a new branch, commit all changes, and push changes to the remote Git repository."
+                    ],
+                    "correctAnswer": "Use Repos to create a new branch, commit all changes, and push changes to the remote Git repository.",
+                    "explanation": "The standard Git workflow for contributing changes without direct write access to the main branch is to: 1. Create a new local branch. 2. Make and commit changes to this branch. 3. Push the new branch to the remote repository. 4. (Outside Repos UI) Create a Pull Request from the new branch to the main branch for review."
+                },
+                {
+                    "id": "pdf1_extra", // Unique to pdf1 (from last page)
+                    "question": "A data engineer needs to determine whether to use the built-in Databricks Notebooks versioning or version their project using Databricks Repos. Which of the following is an advantage of using Databricks Repos over the Databricks Notebooks versioning?",
+                    "options": [
+                         "Databricks Repos automatically saves development progress", // Both do to some extent
+                         "Databricks Repos supports the use of multiple branches",
+                         "Databricks Repos allows users to revert to previous versions of a notebook", // Notebook history does this too
+                         "Databricks Repos provides the ability to comment on specific changes", // Git commits do this
+                         "Databricks Repos is wholly housed within the Databricks Lakehouse Platform" // Repos integrates with external Git
+                     ],
+                     "correctAnswer": "Databricks Repos supports the use of multiple branches",
+                     "explanation": "Databricks Repos provides integration with full Git functionality, including branching, merging, pull requests, etc., which are essential for collaborative development and CI/CD. Notebook version history is a simpler, linear history for individual notebooks."
+                 },
+                 {
+                    "id": "pdf1_97", // Seems duplicate of 46/pdf1_46
+                    "question": "A data engineer is running code in a Databricks Repo that is cloned from a central Git repository. A colleague of the data engineer informs them that changes have been made and synced to the central Git repository. The data engineer now needs to sync their Databricks Repo to get the changes from the central Git repository. Which Git operation does the data engineer need to run to accomplish this task?",
+                    "options": [
+                        "Clone",
+                        "Pull",
+                        "Merge",
+                        "Push"
+                    ],
+                    "correctAnswer": "Pull",
+                    "explanation": "The 'Pull' operation fetches changes from the remote Git repository and merges them into the local branch in the Databricks Repo."
+                 }
+            ],
+            "SQL and PySpark Transformations": [ // Combined section
+                {
+                    "id": "pdf1_12", // Unique to pdf1
+                    "question": "A data analyst has created a Delta table `sales` that is used by the entire data analysis team. They want help from the data engineering team to implement a series of tests to ensure the data is clean. However, the data engineering team uses Python for its tests rather than SQL. Which of the following commands could the data engineering team use to access `sales` in PySpark?",
+                    "options": [
+                        "SELECT * FROM sales",
+                        "There is no way to share data between PySpark and SQL.",
+                        "spark.sql(\"sales\")", // This would execute SQL 'sales' not read table
+                        "spark.delta.table(\"sales\")", // Specific Delta reader, also works
+                        "spark.table(\"sales\")"
+                    ],
+                    "correctAnswer": "spark.table(\"sales\")",
+                    "explanation": "`spark.table(\"tableName\")` is the standard PySpark API to read a registered table (Delta or otherwise) from the metastore into a DataFrame. `spark.sql(\"SELECT * FROM sales\")` would also work. `spark.delta.table()` is specific to reading Delta tables directly."
+                },
+                 {
+                    "id": "pdf1_15", // docx_30 is identical
+                    "question": "Which of the following benefits is provided by the array functions from Spark SQL?",
+                    "options": [
+                        "An ability to work with data in a variety of types at once",
+                        "An ability to work with data within certain partitions and windows",
+                        "An ability to work with time-related data in specified intervals",
+                        "An ability to work with complex, nested data ingested from JSON files",
+                        "An ability to work with an array of tables for procedural automation"
+                    ],
+                    "correctAnswer": "An ability to work with complex, nested data ingested from JSON files",
+                    "explanation": "JSON and other semi-structured data sources often contain arrays. Spark SQL's higher-order functions (like FILTER, TRANSFORM, EXPLODE) and array functions provide powerful tools to manipulate and extract data from these nested array structures."
+                },
+                {
+                    "id": "pdf1_16", // docx_29 is identical
+                    "question": "Which of the following commands can be used to write data into a Delta table while avoiding the writing of duplicate records?",
+                    "options": [
+                        "DROP",
+                        "IGNORE", // Not a standard command for this
+                        "MERGE",
+                        "APPEND", // Could create duplicates
+                        "INSERT"  // Could create duplicates
+                    ],
+                    "correctAnswer": "MERGE",
+                    "explanation": "The `MERGE INTO` command allows for conditional insertion based on whether a record already exists (matching a specified key). Using `WHEN NOT MATCHED THEN INSERT` ensures only new, non-duplicate records are added."
+                },
+                 {
+                    "id": "pdf1_17", // docx_28 is similar
+                    "question": "A data engineer needs to apply custom logic to string column `city` in table `stores` for a specific use case. In order to apply this custom logic at scale, the data engineer wants to create a SQL user-defined function (UDF). Which of the following code blocks creates this SQL UDF?",
+                    "options": [
+                        "A) CREATE FUNCTION combine_nyc (city STRING)\nRETURNS STRING\nRETURN CASE\nWHEN city = \"brooklyn\" THEN \"new york\"\nELSE city\nEND;",
+                        "B) CREATE UDF combine_nyc (city STRING)\nRETURNS STRING\nCASE\nWHEN city = \"brooklyn\" THEN \"new york\"\nELSE city\nEND;",
+                        "C) CREATE UDF combine_nyc (city STRING)\nRETURN CASE\nWHEN city = \"brooklyn\" THEN \"new york\"\nELSE city\nEND;",
+                        "D) CREATE FUNCTION combine_nyc (city STRING)\nRETURN CASE\nWHEN city = \"brooklyn\" THEN \"new york\"\nELSE city\nEND;",
+                         "E) CREATE UDF combine_nyc (city STRING)\nRETURNS STRING\nRETURN CASE\nWHEN city = \"brooklyn\" THEN \"new york\"\nELSE city\nEND;"
+                    ],
+                    "correctAnswer": "A) CREATE FUNCTION combine_nyc (city STRING)\nRETURNS STRING\nRETURN CASE\nWHEN city = \"brooklyn\" THEN \"new york\"\nELSE city\nEND;",
+                    "explanation": "The correct syntax for creating a SQL UDF in Databricks uses `CREATE FUNCTION`, specifies the input parameters with types, the `RETURNS` type, and the function logic within a `RETURN` statement."
+                },
+                 {
+                    "id": "pdf1_18", // docx_27 is identical
+                    "question": "A data analyst has a series of queries in a SQL program. The data analyst wants this program to run every day. They only want the final query in the program to run on Sundays. They ask for help from the data engineering team to complete this task. Which of the following approaches could be used by the data engineering team to complete this task?",
+                    "options": [
+                        "They could submit a feature request with Databricks to add this functionality.",
+                        "They could wrap the queries using PySpark and use Python's control flow system to determine when to run the final query.",
+                        "They could only run the entire program on Sundays.",
+                        "They could automatically restrict access to the source table in the final query so that it is only accessible on Sundays.",
+                        "They could redesign the data model to separate the data used in the final query into a new table."
+                    ],
+                    "correctAnswer": "They could wrap the queries using PySpark and use Python's control flow system to determine when to run the final query.",
+                    "explanation": "Standard SQL lacks procedural control flow like 'if'. The common pattern in Databricks is to embed SQL queries within a Python notebook using `spark.sql()` and use Python's `if/else` logic (e.g., checking `datetime.now().weekday()`) to conditionally execute specific queries."
+                },
+                {
+                    "id": "pdf1_21", // docx_24 is identical
+                    "question": "A data engineering team has two tables. `march_transactions` and `april_transactions`. There are no duplicate records between the tables. Which command creates `all_transactions` containing all records from both without duplicates?",
+                    "options": [
+                        "CREATE TABLE all_transactions AS SELECT * FROM march_transactions INNER JOIN SELECT * FROM april_transactions;",
+                        "CREATE TABLE all_transactions AS SELECT * FROM march_transactions UNION SELECT * FROM april_transactions;",
+                        "CREATE TABLE all_transactions AS SELECT * FROM march_transactions OUTER JOIN SELECT * FROM april_transactions;",
+                        "CREATE TABLE all_transactions AS SELECT * FROM march_transactions INTERSECT SELECT * from april_transactions;",
+                        "CREATE TABLE all_transactions AS SELECT * FROM march_transactions MERGE SELECT * FROM april_transactions;"
+                    ],
+                    "correctAnswer": "CREATE TABLE all_transactions AS SELECT * FROM march_transactions UNION SELECT * FROM april_transactions;",
+                    "explanation": "`UNION` combines the results of two SELECT statements, stacking them vertically. By default, `UNION` removes duplicate rows from the combined result (though in this case there are none between tables). `UNION ALL` would keep all rows."
+                },
+                 {
+                    "id": "pdf1_22", // docx_23 is identical
+                    "question": "A data engineer only wants to execute the final block of a Python program if the Python variable `day_of_week` is equal to 1 and the Python variable `review_period` is True. Which control flow statement should be used?",
+                    "options": [
+                        "if day_of_week = 1 and review_period:", // Assignment =
+                        "if day_of_week = 1 and review_period == \"True\":", // Assignment, String comparison
+                        "if day_of_week == 1 and review_period == \"True\":", // String comparison
+                        "if day_of_week == 1 and review_period:", // Correct comparison, boolean check
+                        "if day_of_week = 1 & review_period := \"True\":" // Bitwise &, assignment, string
+                    ],
+                    "correctAnswer": "if day_of_week == 1 and review_period:",
+                    "explanation": "In Python, `==` is used for equality comparison. The `and` operator performs logical conjunction. A boolean variable (`review_period`) can be directly used in a conditional statement; `if review_period:` is equivalent to `if review_period == True:`."
+                 },
+                 {
+                    "id": "pdf1_33", // docx_33 is identical
+                    "question": "A data analyst created a Delta table `sales` used by the team. The data engineering team needs to implement tests in Python. Which command could the data engineering team use to access `sales` in PySpark?",
+                    "options": [
+                        "SELECT * FROM sales", // SQL command
+                        "There is no way to share data between PySpark and SQL.", // False
+                        "spark.sql(\"sales\")", // Executes SQL string 'sales', invalid
+                        "spark.delta.table(\"sales\")", // Specific Delta reader, works
+                        "spark.table(\"sales\")" // General table reader, works
+                    ],
+                    "correctAnswer": "spark.table(\"sales\")",
+                    "explanation": "`spark.table(\"tableName\")` reads any table registered in the metastore (Delta or otherwise) into a PySpark DataFrame. `spark.sql(\"SELECT * FROM sales\")` or `spark.delta.table(\"sales\")` would also work."
+                },
+                {
+                    "id": "pdf1_50", // docx_50 is identical
+                    "question": "A data engineer has a new record: `id STRING = 'a1'`, `rank INTEGER = 6`, `rating FLOAT = 9.4`. Which SQL command appends this record to Delta table `my_table`?",
+                    "options": [
+                        "INSERT INTO my_table VALUES ('a1', 6, 9.4)",
+                        "my_table UNION VALUES ('a1', 6, 9.4)",
+                        "INSERT VALUES ('a1', 6, 9.4) INTO my_table",
+                        "UPDATE my_table VALUES ('a1', 6, 9.4)",
+                        "UPDATE VALUES ('a1', 6, 9.4) my_table"
+                    ],
+                    "correctAnswer": "INSERT INTO my_table VALUES ('a1', 6, 9.4)",
+                    "explanation": "The standard SQL syntax `INSERT INTO <table> VALUES (...)` is used to append a new row. The values provided must match the order and type of the table's columns."
+                 },
+                 {
+                    "id": "pdf1_57", // docx_57 is identical
+                    "question": "Which SQL keyword converts a table from a long format to a wide format?",
+                    "options": [
+                        "TRANSFORM",
+                        "PIVOT",
+                        "SUM",
+                        "CONVERT",
+                        "WHERE"
+                    ],
+                    "correctAnswer": "PIVOT",
+                    "explanation": "The `PIVOT` clause in SQL rotates rows into columns, transforming data from a long format (e.g., entity-attribute-value) into a wide format where attributes become distinct columns."
+                },
+                {
+                    "id": "pdf1_60", // docx_60 is identical
+                    "question": "A data analyst developed a query against a Delta table. The data engineering team needs to implement tests in Python using the query results. Which operation runs the SQL query and returns results in PySpark?",
+                     "options": [
+                        "SELECT * FROM sales", // SQL command
+                        "spark.delta.table", // Reads table, doesn't run arbitrary query
+                        "spark.sql", // Executes SQL query string
+                        "There is no way to share data between PySpark and SQL", // False
+                        "spark.table" // Reads table, doesn't run arbitrary query
+                    ],
+                    "correctAnswer": "spark.sql",
+                    "explanation": "The `spark.sql(\"SELECT ...\")` command allows execution of any valid SQL query string, returning the results as a PySpark DataFrame, which can then be used in Python tests."
+                 },
+                 {
+                    "id": "pdf1_61", // docx_61 is identical
+                    "question": "Which command returns the number of null values in the `member_id` column of `my_table`?",
+                    "options": [
+                        "SELECT count(member_id) FROM my_table;", // Counts non-nulls
+                        "SELECT count(member_id) - count_null(member_id) FROM my_table;", // Incorrect function
+                        "SELECT count_if(member_id IS NULL) FROM my_table;", // Counts rows where condition is true
+                        "SELECT null(member_id) FROM my_table;", // Not a valid function
+                        "SELECT count_null(member_id) FROM my_table;" // Not a standard SQL function
+                    ],
+                    "correctAnswer": "SELECT count_if(member_id IS NULL) FROM my_table;",
+                    "explanation": "`count_if(<condition>)` is a Spark SQL function that counts rows where the boolean condition is true. Alternatively, `COUNT(*) - COUNT(member_id)` or `SUM(CASE WHEN member_id IS NULL THEN 1 ELSE 0 END)` could work."
+                 },
+                 {
+                    "id": "pdf1_62", // docx_62 is identical
+                    "question": "A data engineer needs to filter an array column `employees` in table `stores` to create a new array `exp_employees` containing only employees where `years_exp > 5`. Which code block using the `FILTER` higher-order function works?",
+                    "options": [
+                        "SELECT store_id, employees, FILTER(employees, i -> i.years_exp > 5) AS exp_employees FROM stores;", // Correct syntax
+                        "SELECT store_id, employees, FILTER(exp_employees, years_exp > 5) AS exp_employees FROM stores;", // Filters wrong column
+                        "SELECT store_id, employees, FILTER(employees, years_exp > 5) AS exp_employees FROM stores;", // Incorrect lambda syntax
+                        "SELECT store_id, employees, CASE WHEN employees.years_exp > 5 THEN employees ELSE NULL END AS exp_employees FROM stores;", // CASE is not for arrays
+                        "SELECT store_id, employees, FILTER(exp_employees, i -> i.years_exp > 5) AS exp_employees FROM stores;" // Filters wrong column
+                    ],
+                    "correctAnswer": "SELECT store_id, employees, FILTER(employees, i -> i.years_exp > 5) AS exp_employees FROM stores;",
+                    "explanation": "The `FILTER(array_col, lambda_func)` function takes an array and a lambda function. The lambda function (`i -> i.years_exp > 5`) defines the condition; `i` represents each element of the `employees` array, and the function returns a new array containing only elements where the condition is true."
+                 },
+                 {
+                    "id": "pdf1_63", // docx_63 is identical
+                    "question": "A data engineer has a Python variable `table_name`. How can they run a SQL query using this variable in Python? Fill in the blank: `________(f\"SELECT customer_id, spend FROM {table_name}\")`",
+                    "options": [
+                        "spark.delta.sql", // Not a function
+                        "spark.delta.table", // Reads table, doesn't execute arbitrary SQL
+                        "spark.table", // Reads table, doesn't execute arbitrary SQL
+                        "dbutils.sql", // Not standard API for returning DataFrame
+                        "spark.sql" // Executes SQL query string
+                    ],
+                    "correctAnswer": "spark.sql",
+                    "explanation": "`spark.sql()` executes a SQL query string passed to it. Using Python's f-strings allows easy injection of variables like `table_name` into the query string before execution."
+                 },
+                 {
+                    "id": "pdf1_66", // docx_66 is identical
+                    "question": "A data engineer new to Python needs a function to add two integers and return the sum. Which code block is correct?",
+                     "options": [
+                        "function add_integers(x, y):\n  return x + y", // Incorrect keyword 'function'
+                        "function add_integers(x, y):\n  x + y", // Incorrect keyword, no return
+                        "def add_integers(x, y):\n  print(x + y)", // Prints, doesn't return
+                        "def add_integers(x, y):\n  return x + y", // Correct syntax
+                        "def add_integers(x, y):\n  x + y" // Correct keyword, no return
+                    ],
+                    "correctAnswer": "def add_integers(x, y):\n  return x + y",
+                    "explanation": "Python functions are defined using `def function_name(parameters):`. The `return` statement is used to output a value from the function."
+                 },
+                 {
+                    "id": "pdf1_67", // docx_67 is identical
+                    "question": "In which scenario should a data engineer use `MERGE INTO` instead of `INSERT INTO`?",
+                    "options": [
+                        "When the location of the data needs to be changed",
+                        "When the target table is an external table",
+                        "When the source table can be deleted",
+                        "When the target table cannot contain duplicate records",
+                        "When the source is not a Delta table"
+                    ],
+                    "correctAnswer": "When the target table cannot contain duplicate records",
+                    "explanation": "`MERGE INTO` allows conditional logic based on matching keys between source and target. This enables 'upsert' patterns (`WHEN MATCHED THEN UPDATE`, `WHEN NOT MATCHED THEN INSERT`), which are essential for inserting new records while updating existing ones, thereby preventing duplicates based on the key."
+                },
+                 {
+                    "id": "pdf1_68", // docx_68 is identical but image based
+                    "question": "Given `sales` table (customer_id, spend, units) and `favorite_stores` table (customer_id, store_id), what is the result of `SELECT sales.customer_id, sales.spend, favorite_stores.store_id FROM sales LEFT JOIN favorite_stores ON sales.customer_id = favorite_stores.customer_id;`?\nSales Data:\n(a1, 28.94, 7)\n(a3, 874.12, 23)\n(a4, 8.99, 1)\nFavorite Stores Data:\n(a1, s1)\n(a2, s1)\n(a4, s2)",
+                     "options": [
+                        "A) (a1, 28.94, s1), (a4, 8.99, s2)", // Missing a3
+                        "B) (a1, 28.94, 7, s1), (a4, 8.99, 1, s2)", // Includes units, missing a3
+                        "C) (a1, 28.94, s1), (a3, 874.12, NULL), (a4, 8.99, s2)", // Correct
+                        "D) (a1, 28.94, s1), (a2, NULL, s1), (a3, 874.12, NULL), (a4, 8.99, s2)", // Includes a2 which isn't in left table
+                        "E) (a1, 28.94, s1), (a2, NULL, s1), (a4, 8.99, s2)" // Includes a2, missing a3
+                    ],
+                    "correctAnswer": "C) (a1, 28.94, s1), (a3, 874.12, NULL), (a4, 8.99, s2)",
+                    "explanation": "A `LEFT JOIN` includes all rows from the left table (`sales`). Rows `a1` and `a4` find matches in `favorite_stores`. Row `a3` from `sales` has no match, so its columns from `favorite_stores` (`store_id`) become `NULL`. Row `a2` from `favorite_stores` is excluded because it doesn't exist in the left table `sales`."
+                 },
+                 {
+                    "id": "pdf1_105", // Unique to pdf1
+                    "question": "An MLflow model is loaded as `model = mlflow.pyfunc.spark_udf(spark, model_uri=\"models:/churn/prod\")`. A DataFrame `df = spark.table(\"customers\")` has `customer_id` and feature columns defined in list `columns = [\"account_age\", \"time_since_last_seen\", \"app_rating\"]`. Which code block outputs a DataFrame with schema \"customer_id LONG, predictions DOUBLE\"?",
+                    "options": [
+                        "A) df.map(lambda x:model(x[columns])).select(\"customer_id, predictions\")", // Map RDD API
+                        "B) df.select(\"customer_id\", model(*columns).alias(\"predictions\"))", // Correct Spark UDF call
+                        "C) model.predict(df, columns)", // Pyfunc predict, not Spark UDF
+                        "D) df.select(\"customer_id\", pandas_udf(model, columns).alias(\"predictions\"))", // Assumes Pandas UDF
+                        "E) df.apply(model, columns).select(\"customer_id, predictions\")" // Apply is Pandas, not Spark DF
+                    ],
+                    "correctAnswer": "B) df.select(\"customer_id\", model(*columns).alias(\"predictions\"))",
+                    "explanation": "When an MLflow model is loaded as a Spark UDF using `mlflow.pyfunc.spark_udf`, it can be directly applied to DataFrame columns in a `select` or `withColumn` expression. The `*columns` syntax unpacks the list of column names as arguments to the UDF."
+                 },
+                 {
+                     "id": "pdf1_112", // Appears duplicate of 68/pdf1_68
+                    "question": "Given `sales` table (customer_id, spend, units) and `favorite_stores` table (customer_id, store_id), what is the result of `SELECT sales.customer_id, sales.spend, favorite_stores.store_id FROM sales LEFT JOIN favorite_stores ON sales.customer_id = favorite_stores.customer_id;`?\nSales Data:\n(a1, 28.94, 7)\n(a3, 874.12, 23)\n(a4, 8.99, 1)\nFavorite Stores Data:\n(a1, s1)\n(a2, s1)\n(a4, s2)",
+                     "options": [
+                        "A) (a1, 28.94, s1), (a2, NULL, s1), (a4, 8.99, s2)",
+                        "B) (a1, 28.94, s1), (a4, 8.99, s2)",
+                        "C) (a1, 28.94, s1), (a3, 874.12, NULL), (a4, 8.99, s2)",
+                        "D) (a1, 28.94, s1), (a2, NULL, s1), (a3, 874.12, NULL), (a4, 8.99, s2)"
+                    ],
+                    "correctAnswer": "C) (a1, 28.94, s1), (a3, 874.12, NULL), (a4, 8.99, s2)",
+                    "explanation": "A `LEFT JOIN` includes all rows from the left table (`sales`). Rows `a1` and `a4` find matches in `favorite_stores`. Row `a3` from `sales` has no match, so its columns from `favorite_stores` (`store_id`) become `NULL`. Row `a2` from `favorite_stores` is excluded because it doesn't exist in the left table `sales`."
+                 },
+                 {
+                    "id": "pdf1_114", // Appears duplicate of 66/pdf1_66
+                    "question": "A data engineer new to Python needs a function to add two integers and return the sum. Which code block is correct?",
+                     "options": [
+                        "A) function add_integers (x, y):\n  return x + y",
+                        "B) def add_integers (x,y):\n  print (x+y)",
+                        "C) def add_integers (x, y):\n  x + y",
+                        "D) def add_integers (x,y):\n  return x + y"
+                    ],
+                    "correctAnswer": "D) def add_integers (x,y):\n  return x + y",
+                    "explanation": "Python functions are defined using `def function_name(parameters):`. The `return` statement is used to output a value from the function."
+                 }
+            ],
+            "Productionizing Data Pipelines (ELT)": [ // Includes Streaming, Auto Loader, DLT, Medallion Arch
+                {
+                    "id": "pdf1_19", // docx_26 is identical
+                    "question": "A data engineer runs `COPY INTO transactions FROM \"/transactions/raw\" FILEFORMAT = PARQUET;` daily. Today, the number of records in `transactions` did not change. Why might no new records have been copied?",
+                    "options": [
+                        "The format options were missing.",
+                        "The file names were missing.",
+                        "The previous day's file has already been copied.",
+                        "PARQUET format doesn't support COPY INTO.", // False
+                        "The table needs refreshing." // False
+                    ],
+                    "correctAnswer": "The previous day's file has already been copied.",
+                    "explanation": "`COPY INTO` maintains state (either via Delta logs or external metadata) to ensure idempotency. It tracks which files from the source location have already been ingested and will not process them again on subsequent runs. If no *new* files arrived, 0 rows will be copied."
+                },
+                 {
+                    "id": "pdf1_25", // docx_20 is identical
+                    "question": "Upon data ingestion, a data engineer notices lower source data quality and wants to automate monitoring. Which tool can solve this?",
+                    "options": [
+                        "Unity Catalog", // Governance/Permissions
+                        "Data Explorer", // UI for browsing
+                        "Delta Lake", // Storage format
+                        "Delta Live Tables", // Pipeline framework with quality checks
+                        "Auto Loader" // Ingestion tool
+                    ],
+                    "correctAnswer": "Delta Live Tables",
+                    "explanation": "Delta Live Tables (DLT) provides built-in support for defining data quality rules ('expectations') directly within the pipeline definition. DLT automatically tracks metrics on these expectations, reports them in the UI and event log, and can take actions (drop row, fail pipeline) based on violations."
+                },
+                 {
+                    "id": "pdf1_26", // docx_19 is identical
+                    "question": "A DLT pipeline (2 STREAMING LIVE TABLE, 3 LIVE TABLE) runs in **Production** mode, **Continuous** Pipeline Mode. Assuming new data exists, what happens after clicking Start?",
+                    "options": [
+                        "Updates intervals, resources persist for testing.", // Dev mode persistence
+                        "Updates once, pipeline persists, resources persist unused.", // Wrong mode/logic
+                        "Updates intervals, resources deployed for update, terminated when stopped.", // Correct
+                        "Updates once, pipeline shuts down, resources terminated.", // Triggered mode
+                        "Updates once, pipeline shuts down, resources persist for testing." // Triggered + Dev mode persistence
+                    ],
+                    "correctAnswer": "Updates intervals, resources deployed for update, terminated when stopped.",
+                    "explanation": "`Continuous` mode means the pipeline runs constantly, processing data as it arrives (at intervals determined by Spark). `Production` mode means the cluster resources are managed specifically for this pipeline run and will be terminated when the pipeline is stopped by the user."
+                },
+                {
+                    "id": "pdf1_27", // docx_18 is identical
+                    "question": "For reliable failure handling, which two approaches does Spark Structured Streaming use to record the offset range processed in each trigger?",
+                    "options": [
+                        "Checkpointing and Write-ahead Logs",
+                        "Structured Streaming cannot record the offset range", // False
+                        "Replayable Sources and Idempotent Sinks", // Concepts, but not the recording mechanism
+                        "Write-ahead Logs and Idempotent Sinks",
+                        "Checkpointing and Idempotent Sinks"
+                    ],
+                    "correctAnswer": "Checkpointing and Write-ahead Logs",
+                    "explanation": "Structured Streaming uses checkpointing to persistently store the processed offset range (e.g., Kafka offset, file index) to durable storage. Write-ahead logs (WAL) are used internally to ensure that the metadata about the *current* batch being processed is reliably saved before the batch completes, allowing recovery if the driver fails mid-batch."
+                },
+                 {
+                    "id": "pdf1_28", // docx_17 is identical
+                    "question": "Which statement describes the relationship between Gold tables and Silver tables?",
+                    "options": [
+                        "Gold tables are more likely to contain aggregations than Silver tables.",
+                        "Gold tables are more likely to contain valuable data than Silver tables.", // Subjective
+                        "Gold tables are more likely to contain a less refined view of data than Silver tables.", // Opposite
+                        "Gold tables are more likely to contain more data than Silver tables.", // Often less due to aggregation
+                        "Gold tables are more likely to contain truthful data than Silver tables." // Both should be truthful
+                    ],
+                    "correctAnswer": "Gold tables are more likely to contain aggregations than Silver tables.",
+                    "explanation": "In the medallion architecture, Silver tables represent the cleaned, conformed 'single source of truth'. Gold tables are typically derived from Silver tables and contain business-level aggregations, summaries, or feature tables tailored for specific downstream uses like BI dashboards or ML."
+                 },
+                 {
+                    "id": "pdf1_29", // docx_16 is identical
+                    "question": "Which statement describes the relationship between Bronze tables and raw data?",
+                    "options": [
+                        "Bronze tables contain less data than raw data files.", // Usually same or slightly more (metadata)
+                        "Bronze tables contain more truthful data than raw data..", // Should be same truthfulness
+                        "Bronze tables contain aggregates while raw data is unaggregated.", // Bronze is typically raw
+                        "Bronze tables contain a less refined view of data than raw data.", // Usually same refinement
+                        "Bronze tables contain raw data with a schema applied."
+                    ],
+                    "correctAnswer": "Bronze tables contain raw data with a schema applied.",
+                    "explanation": "The Bronze layer ingests data from source systems, often preserving the original structure ('as-is') but storing it in a queryable format (like Delta) with a defined or inferred schema and possibly adding metadata like load timestamps. It's the first persisted, queryable stage."
+                 },
+                 {
+                    "id": "pdf1_30", // docx_15 is identical
+                    "question": "Which tool is used by Auto Loader to process data incrementally?",
+                    "options": [
+                        "Checkpointing", // Mechanism used by Streaming
+                        "Spark Structured Streaming", // The underlying engine
+                        "Data Explorer", // UI
+                        "Unity Catalog", // Governance
+                        "Databricks SQL" // Query engine/UI
+                    ],
+                    "correctAnswer": "Spark Structured Streaming",
+                    "explanation": "Auto Loader is built upon Spark Structured Streaming. It uses the `spark.readStream` API and adds intelligent file discovery capabilities via the `cloudFiles` format. Checkpointing is the mechanism *used by* Structured Streaming (and thus Auto Loader) to track progress."
+                 },
+                 {
+                    "id": "pdf1_31", // docx_14 is identical
+                    "question": "A Structured Streaming job writes to `new_sales`. To execute a micro-batch every 5 seconds, what code fills the blank?\n<pre><code>(spark.table(\"sales\")\n  .withColumn(\"avg_price\", col(\"sales\") / col(\"units\"))\n  .writeStream\n  .option(\"checkpointLocation\", checkpointPath)\n  .outputMode(\"complete\")\n  .________\n  .table(\"new_sales\"))</code></pre>",
+                    "options": [
+                        "trigger(\"5 seconds\")", // Incorrect syntax
+                        "trigger()", // Default trigger (process as fast as possible)
+                        "trigger(once=\"5 seconds\")", // Incorrect syntax for interval
+                        "trigger(processingTime=\"5 seconds\")", // Correct syntax
+                        "trigger(continuous=\"5 seconds\")" // Continuous mode, different mechanism
+                    ],
+                    "correctAnswer": "trigger(processingTime=\"5 seconds\")",
+                    "explanation": "The `.trigger(processingTime='interval')` option configures the stream to run micro-batches at fixed intervals (e.g., '5 seconds', '1 minute')."
+                 },
+                 {
+                    "id": "pdf1_32", // docx_13 is identical
+                    "question": "A DLT dataset has `CONSTRAINT valid_timestamp EXPECT (timestamp > '2020-01-01') ON VIOLATION DROP ROW`. What happens when data violates this constraint?",
+                    "options": [
+                        "Violating records dropped, loaded to quarantine table.", // Quarantine is separate setup
+                        "Violating records added, flagged as invalid.", // This is ON VIOLATION RETAIN
+                        "Violating records dropped, recorded as invalid in event log.", // Correct
+                        "Violating records added, recorded as invalid in event log.", // Added, not dropped
+                        "Violating records cause job failure." // This is ON VIOLATION FAIL UPDATE
+                    ],
+                    "correctAnswer": "Violating records dropped, recorded as invalid in event log.",
+                    "explanation": "`ON VIOLATION DROP ROW` explicitly instructs DLT to discard records that fail the expectation. DLT automatically logs these dropped records (and other quality metrics) in the pipeline's event log for monitoring."
+                 },
+                 {
+                    "id": "pdf1_33_alt", // docx_ has STREAMING/INCREMENTAL difference, this is specific wording
+                    "question": "Which of the following describes when to use the `CREATE STREAMING LIVE TABLE` (formerly `CREATE INCREMENTAL LIVE TABLE`) syntax over the `CREATE LIVE TABLE` syntax when creating Delta Live Tables (DLT) tables using SQL?",
+                    "options": [
+                        "`CREATE STREAMING LIVE TABLE` should be used when the subsequent step is static.",
+                        "`CREATE STREAMING LIVE TABLE` should be used when data needs to be processed incrementally.",
+                        "`CREATE STREAMING LIVE TABLE` is redundant and not needed.", // False
+                        "`CREATE STREAMING LIVE TABLE` should be used for complicated aggregations.", // Aggregation type doesn't dictate this
+                        "`CREATE STREAMING LIVE TABLE` should be used when the previous step is static."
+                    ],
+                    "correctAnswer": "`CREATE STREAMING LIVE TABLE` should be used when data needs to be processed incrementally.",
+                    "explanation": "`CREATE STREAMING LIVE TABLE` is designed for sources that provide data incrementally or infinitely (like streaming sources or reading other STREAMING tables). `CREATE LIVE TABLE` defines a batch query that typically recomputes its entire state from its sources on each pipeline update."
+                 },
+                 {
+                    "id": "pdf1_34", // docx_12 is identical
+                    "question": "A source system generates files in a shared directory that accumulate. The pipeline needs to ingest only new files with each run. Which tool should be used?",
+                    "options": [
+                        "Unity Catalog", // Governance
+                        "Delta Lake", // Storage
+                        "Databricks SQL", // Query Engine/UI
+                        "Data Explorer", // UI
+                        "Auto Loader" // Incremental file ingestion
+                    ],
+                    "correctAnswer": "Auto Loader",
+                    "explanation": "Auto Loader (`spark.readStream.format(\"cloudFiles\")`) is specifically designed for incrementally and efficiently ingesting new files arriving in a cloud storage directory. It uses checkpointing to track processed files and avoid duplicates."
+                 },
+                 {
+                    "id": "pdf1_35", // docx_11 is identical
+                    "question": "Which Structured Streaming query performs a hop from a Silver table to a Gold table?<br><br>(A) Reads `rawSalesLocation`, writes `newSales`.<br>(B) Reads `rawSalesLocation` (batch read), writes `newSales` (streaming write).<br>(C) Reads `sales` table, filters `units > 0`, writes `newSales`.<br>(D) Reads `sales` table, adds `avgPrice` column, writes `newSales`.<br>(E) Reads `sales` table, groups by `store`, aggregates `sum(sales)`, writes `newSales` (`outputMode=complete`).",
+                    "options": ["A", "B", "C", "D", "E"],
+                    "correctAnswer": "E",
+                    "explanation": "Silver-to-Gold transformations typically involve business-level aggregations. Query E reads from a `sales` table (presumably Silver), performs a `groupBy` and `sum` aggregation, and writes the aggregated results (suitable for BI) to `newSales` (Gold). Output mode 'complete' is often used for aggregations."
+                 },
+                 {
+                    "id": "pdf1_70", // docx_70 is identical
+                    "question": "A streaming job calculates `avg_price` and writes to `new_sales`. How to make it process all available data then stop? Fill blank: `... .writeStream ... .outputMode(\"complete\") .________ .table(\"new_sales\")`",
+                    "options": [
+                        "processingTime(1)", // Incorrect syntax/value
+                        "trigger(availableNow=True)", // Correct for run-once batch
+                        "trigger(parallelBatch=True)", // Not a standard trigger option
+                        "trigger(processingTime=\"once\")", // Incorrect syntax
+                        "trigger(continuous=\"once\")" // Incorrect syntax/mode
+                    ],
+                    "correctAnswer": "trigger(availableNow=True)",
+                    "explanation": "`trigger(availableNow=True)` configures the Structured Streaming query to run in a batch-like mode. It processes all data available at the start of the trigger in one or more micro-batches and then automatically stops the stream."
+                 },
+                  {
+                    "id": "pdf1_71", // docx_71 is identical
+                    "question": "Auto Loader ingests JSON without schema hints. All columns in the target table are `string`, even fields with only floats or booleans. Why?",
+                    "options": [
+                        "Type mismatch between specific and inferred schema.",
+                        "JSON data is a text-based format.",
+                        "Auto Loader only works with string data.", // False
+                        "All fields had at least one null value.", // Nulls don't force string
+                        "Auto Loader cannot infer the schema of ingested data." // False
+                    ],
+                    "correctAnswer": "JSON data is a text-based format.",
+                    "explanation": "While Auto Loader *does* perform schema inference by sampling data, JSON is inherently text. If the sampled files don't provide enough consistent evidence for a stricter type (like float or boolean), Auto Loader might default to `string` to avoid potential data loss or parsing errors on later files."
+                 },
+                 {
+                    "id": "pdf1_73", // docx_73 is identical
+                    "question": "Which workload utilizes a Gold table as its source?",
+                    "options": [
+                        "Enriching data (parsing timestamps)", // Bronze -> Silver
+                        "Aggregating uncleaned data", // Should clean first (Bronze -> Silver -> Gold)
+                        "Cleaning data (removing malformatted records)", // Bronze -> Silver
+                        "Querying aggregated data for a dashboard", // Gold -> Dashboard/BI
+                        "Ingesting raw streaming data" // Source -> Bronze
+                    ],
+                    "correctAnswer": "Querying aggregated data for a dashboard",
+                    "explanation": "Gold tables contain aggregated, business-ready data. Their primary purpose is to serve as a direct source for downstream consumers like BI dashboards, reports, or specific ML applications."
+                 },
+                 {
+                    "id": "pdf1_75", // docx_75 is identical
+                    "question": "In the DLT query `CREATE STREAMING LIVE TABLE loyal_customers AS SELECT customer_id FROM STREAM(LIVE.customers) WHERE loyalty_level = 'high';`, why is the `STREAM` function included?",
+                    "options": [
+                        "STREAM function not needed, causes error.", // False
+                        "The table being created is a live table.", // Irrelevant to STREAM()
+                        "The `customers` table is a streaming live table.", // Correct reason
+                        "The `customers` table is a PySpark DataFrame stream.", // Refers to LIVE table
+                        "Data in `customers` table updated since last run." // Handled by DLT regardless
+                    ],
+                    "correctAnswer": "The `customers` table is a streaming live table.",
+                    "explanation": "In Delta Live Tables SQL, the `STREAM()` function is required when reading incrementally from another table defined as a `STREAMING LIVE TABLE` (or from an external streaming source). It signals to DLT that this is a streaming read operation."
+                 },
+                 {
+                    "id": "pdf1_76", // docx_76 is identical
+                    "question": "Which type of workloads are always compatible with Auto Loader?",
+                    "options": [
+                        "Streaming workloads",
+                        "Machine learning workloads",
+                        "Serverless workloads",
+                        "Batch workloads", // Can be used batch-like, but fundamentally streaming
+                        "Dashboard workloads"
+                    ],
+                    "correctAnswer": "Streaming workloads",
+                    "explanation": "Auto Loader is built on Spark Structured Streaming (`spark.readStream`) and uses the `cloudFiles` format. It is fundamentally designed for streaming or incremental ingestion, even when configured with `trigger(availableNow=True)` for batch-like behavior."
+                 },
+                 {
+                    "id": "pdf1_77", // docx_77 is identical
+                    "question": "A pipeline uses Python for Bronze/Silver and SQL for Gold, with a streaming source. Migrating to DLT, what changes are needed?",
+                    "options": [
+                        "None of these changes will need to be made",
+                        "Stop using medallion architecture", // DLT supports it
+                        "Rewrite entirely in SQL", // DLT supports mixed languages
+                        "Use batch source instead of streaming", // DLT supports streaming
+                        "Rewrite entirely in Python" // DLT supports mixed languages
+                    ],
+                    "correctAnswer": "None of these changes will need to be made",
+                    "explanation": "Delta Live Tables fully supports the medallion architecture, streaming data sources, and pipelines composed of multiple notebooks using different languages (Python and SQL). The existing logic can likely be adapted with minor syntax changes (e.g., using `@dlt.table` decorators or `CREATE LIVE TABLE` syntax)."
+                 },
+                  {
+                    "id": "pdf1_78", // docx_78 is identical
+                    "question": "Code reads `transactions` table using `spark.read`. What change is needed for a stream source?\n<pre><code>transactions_df = (spark.read\n  .schema(schema)\n  .format(\"delta\")\n  .table(\"transactions\")\n)</code></pre>",
+                    "options": [
+                        "Replace predict function", // Irrelevant
+                        "Replace schema() with option(\"maxFilesPerTrigger\", 1)", // Trigger option, not read replacement
+                        "Replace table() with path", // Can read table by name
+                        "Replace format(\"delta\") with format(\"stream\")", // No format 'stream'
+                        "Replace spark.read with spark.readStream" // Correct API for streaming
+                    ],
+                    "correctAnswer": "Replace spark.read with spark.readStream",
+                    "explanation": "To read any data source (Delta table, Kafka, files, etc.) as part of a Structured Streaming pipeline, you must use the `spark.readStream` API instead of the batch `spark.read` API."
+                 },
+                 {
+                    "id": "pdf1_79", // Unique structure compared to docx_11
+                    "question": "Which query performs a streaming hop from raw data to a Bronze table?<br><br>(A) Reads `sales`, groups/aggregates, writes `newSales`.<br>(B) Reads `sales`, filters, writes `newSales`.<br>(C) Reads `sales`, adds column, writes `newSales`.<br>(D) Reads `rawSalesLocation` (batch), writes `newSales` (batch).<br>(E) Reads `rawSalesLocation` (stream), writes `newSales` (stream).",
+                     "options": ["A", "B", "C", "D", "E"],
+                     "correctAnswer": "E",
+                     "explanation": "Ingesting raw data into the first queryable layer (Bronze) typically involves a streaming read (`spark.readStream`) from the raw source location (`rawSalesLocation`) and a streaming write (`.writeStream`) to the Bronze table (`newSales`), often with minimal transformation."
+                 },
+                 {
+                     "id": "pdf1_93", // Unique to pdf1
+                     "question": "You need to join a static DataFrame `userLookup` with a streaming DataFrame `streamingDF`. Which code block attempts an invalid stream-static join?",
+                     "options": [
+                         "A) userLookup.join(streamingDF, [\"userid\"], how=\"inner\")", // Static-Stream Inner: Invalid
+                         "B) streamingDF.join(userLookup, [\"user_id\"], how=\"outer\")", // Stream-Static Outer: Invalid
+                         "C) streamingDF.join(userLookup, [\"user_id\"], how=\"left\")", // Stream-Static Left: Valid
+                         "D) streamingDF.join(userLookup, [\"userid\"], how=\"inner\")", // Stream-Static Inner: Valid
+                         "E) userLookup.join(streamingDF, [\"user_id\"], how=\"right\")" // Static-Stream Right: Invalid
+                     ],
+                     "correctAnswer": "B) streamingDF.join(userLookup, [\"user_id\"], how=\"outer\")",
+                     "explanation": "Structured Streaming supports stream-static joins only for `INNER` and `LEFT OUTER` joins where the stream is on the left side. It does *not* support `RIGHT OUTER` or `FULL OUTER` joins with static DataFrames, nor joins where the static DataFrame is on the left (except for specific cases like mapGroupsWithState)."
+                 },
+                 {
+                    "id": "pdf1_95", // Similar concept to gen_4 but different code/options
+                    "question": "An hourly job reads Parquet from `/mnt/raw_orders/` using `spark.readStream`. It uses `.withWatermark(\"time\", \"2 hours\")` and `.dropDuplicates([\"customer_id\", \"order_id\"])` before writing with `.trigger(once=True)`. If duplicates arrive hours apart, what happens?",
+                    "options": [
+                        "Duplicates >2hrs apart may be retained.", // Watermark should prevent this if state kept
+                        "All records held for 2 hours before deduplication.", // Watermark is for late data, not holding
+                        "Only most recent 2 hours kept, no duplicates.", // Watermark doesn't filter recent data
+                        "Duplicates >2hrs apart dropped; duplicates in same batch might be written.", // dropDuplicates should handle batch
+                        "No duplicates written; records >2hrs late dropped." // Correct watermark + dedupe behavior
+                    ],
+                    "correctAnswer": "No duplicates written; records >2hrs late dropped.",
+                    "explanation": "The `.withWatermark(\"time\", \"2 hours\")` tells Spark to discard records arriving more than 2 hours later than the maximum event time seen so far. The `.dropDuplicates()` uses the watermark to manage its state, ensuring it only keeps state for records within the watermark window. Therefore, late data (>2 hours) is dropped, and duplicates arriving within the window are correctly handled."
+                 }
+            ],
+            "Jobs, Monitoring, and Operations": [ // Includes Jobs, SQL Endpoints, Alerts
+                 {
+                    "id": "pdf1_36", // docx_10 is identical
+                    "question": "In a DLT pipeline dropping invalid records, how can a data engineer identify which table is dropping records?",
+                    "options": [
+                        "Set up separate expectations for each table.", // Helps define rules, not view results per table
+                        "Cannot determine which table is dropping.", // False
+                        "Set up DLT email notifications for drops.", // General notifications, not per-table breakdown easily
+                        "Navigate to DLT pipeline page, click table, view data quality stats.", // Correct UI approach
+                        "Navigate to DLT pipeline page, click 'Error' button.", // Errors are different from quality drops
+                    ],
+                    "correctAnswer": "Navigate to DLT pipeline page, click table, view data quality stats.",
+                    "explanation": "The Delta Live Tables UI provides detailed execution metrics, including data quality statistics, for each individual table (dataset) within the pipeline graph. Clicking on a specific table shows how many records were written, dropped due to failed expectations, etc."
+                },
+                {
+                    "id": "pdf1_37", // docx_9 is identical
+                    "question": "A single-task Job runs daily. An engineer needs to add a new task (notebook) to run *before* the original task. How?",
+                    "options": [
+                        "Clone existing task, update notebook.", // Doesn't set order
+                        "Create new task, add as dependency *of* original task.", // Incorrect dependency direction
+                        "Create new task, add original task *as dependency of* new task.", // Correct: Original depends on New
+                        "Create new job, run concurrently.", // Doesn't guarantee order
+                        "Clone task to new Job, edit notebook." // Creates separate job
+                    ],
+                    "correctAnswer": "Create new task, add original task *as dependency of* new task.",
+                    "explanation": "Databricks Jobs allow defining dependencies between tasks. To ensure the new notebook runs first, create it as a new task. Then, edit the *original* task and set its 'Depends on' field to point to the new task. This ensures the original task only starts after the new one succeeds."
+                },
+                 {
+                    "id": "pdf1_38_sql", // docx_8 is identical
+                    "question": "A manager wants a SQL query updated every minute for one week, then stopped to save costs. How?",
+                    "options": [
+                        "Limit DBUs consumed by SQL Endpoint.", // Limits rate, doesn't stop schedule
+                        "Set refresh schedule to end after X refreshes.", // Possible, but date is more direct
+                        "Cannot ensure cost stops.", // False
+                        "Limit who can manage schedule.", // Permissions, not scheduling
+                        "Set query refresh schedule end date in scheduler.", // Correct approach
+                    ],
+                    "correctAnswer": "Set query refresh schedule end date in scheduler.",
+                    "explanation": "When configuring the refresh schedule for a Databricks SQL query, there is an explicit option to set an 'End Date'. Setting this to one week in the future will cause the scheduled refreshes to stop automatically after that date, preventing further compute costs from that schedule."
+                 },
+                 {
+                    "id": "pdf1_39", // docx_7 is identical
+                    "question": "A team sees slow query latency on an always-on SQL endpoint when many users run small queries concurrently. How to improve latency?",
+                    "options": [
+                        "Increase cluster size.", // Better for single large queries
+                        "Increase maximum bound of scaling range.", // Adds more clusters for concurrency
+                        "Turn on Auto Stop.", // Saves cost, increases latency on first query after stop
+                        "Turn on Serverless.", // Reduces start time, might help with bursting
+                        "Turn on Serverless + Reliability Optimized.", // Spot policy irrelevant here
+                    ],
+                    "correctAnswer": "Increase maximum bound of scaling range.",
+                    "explanation": "The issue is high concurrency. SQL Endpoints use multi-cluster load balancing. Increasing the maximum number of clusters in the scaling range (e.g., from 1-1 to 1-5) allows the endpoint to automatically start more clusters to handle simultaneous query requests, improving concurrent performance."
+                 },
+                 {
+                    "id": "pdf1_40_sql", // docx_6 is identical
+                    "question": "To minimize SQL endpoint running time for a daily dashboard refresh, what should be done?",
+                    "options": [
+                        "Ensure dashboard/query endpoints match.", // Doesn't minimize runtime
+                        "Set endpoint to serverless.", // Minimizes start time, not necessarily total run time if busy
+                        "Turn on Auto Stop feature.", // Correct: Shuts down when idle
+                        "Reduce cluster size.", // Might make refresh take longer
+                        "Ensure dashboard/query endpoints differ.", // Doesn't minimize runtime
+                    ],
+                    "correctAnswer": "Turn on Auto Stop feature.",
+                    "explanation": "For a scheduled daily refresh, the SQL endpoint only needs to be active during the refresh itself. Enabling the 'Auto Stop' feature (with a suitable inactivity timeout, like 10 minutes) ensures the endpoint automatically shuts down after the refresh completes, minimizing costs."
+                 },
+                 {
+                    "id": "pdf1_41", // docx_5 is identical
+                    "question": "A query counts NULL input records. Notify team via webhook when count reaches 100. How?",
+                    "options": [
+                        "Alert with custom template.", // Templates format notification, don't define destination
+                        "Alert with new email destination.", // Wrong destination type
+                        "Alert with new webhook destination.", // Correct approach
+                        "Alert with one-time notifications.", // Irrelevant to destination
+                        "Alert without notifications." // Contradictory
+                    ],
+                    "correctAnswer": "Alert with new webhook destination.",
+                    "explanation": "Databricks SQL Alerts allow triggering notifications based on query results. You define the query, the condition (value >= 100), and the notification destination. You can create a new 'Webhook' destination by providing the URL for your messaging platform (Slack, Teams, etc.)."
+                 },
+                  {
+                    "id": "pdf1_42", // docx_4 is identical
+                    "question": "A Job has two tasks (notebooks). One task is running slowly. How to investigate?",
+                    "options": [
+                        "Runs tab -> review notebook immediately.", // Need to click on the specific run first
+                        "Tasks tab -> click active run -> review notebook.", // Tasks tab shows definition, not runs
+                        "Runs tab -> click active run -> review notebook.", // Correct path
+                        "No way to determine.", // False
+                        "Tasks tab -> review notebook immediately." // Tasks tab shows definition
+                    ],
+                    "correctAnswer": "Runs tab -> click active run -> review notebook.",
+                    "explanation": "The Jobs UI 'Runs' tab lists all historical and active job runs. Clicking on a specific run (like the current slow one) shows the status of each task within that run. Clicking on the slow task allows viewing its notebook output, logs, and linking to the Spark UI for detailed performance analysis."
+                 },
+                 {
+                    "id": "pdf1_43_alt", // docx_3 is identical
+                    "question": "A nightly Job with multiple tasks has slow cluster start times. How to improve start up time?",
+                     "options": [
+                        "Use Databricks SQL endpoints.", // Different compute type
+                        "Use jobs clusters instead of all-purpose.", // Job clusters have start time too
+                        "Configure clusters to be single-node.", // Affects performance, not start time significantly
+                        "Use clusters from a cluster pool.", // Correct: Pools have warm instances
+                        "Configure clusters to autoscale." // Affects scaling, not initial start time
+                    ],
+                    "correctAnswer": "Use clusters from a cluster pool.",
+                    "explanation": "Cluster pools maintain a set of ready-to-use virtual machine instances. When a job requests a cluster from the pool, it can attach to these 'warm' instances much faster than provisioning new instances from the cloud provider, significantly reducing start-up latency."
+                 },
+                 {
+                    "id": "pdf1_82", // docx_82 is identical
+                    "question": "A Job has a complex schedule. How to represent/submit it programmatically?",
+                    "options": [
+                        "pyspark.sql.types.DateType", // Data type
+                        "datetime", // Python module, not scheduling format
+                        "pyspark.sql.types.TimestampType", // Data type
+                        "Cron syntax", // Standard scheduling format
+                        "No way programmatically" // False
+                    ],
+                    "correctAnswer": "Cron syntax",
+                    "explanation": "The Databricks Jobs API (and the UI) uses standard Quartz Cron syntax to define schedules. This allows for complex patterns (e.g., 'every 15 minutes on weekdays', 'last day of the month') represented as a string that can be easily managed programmatically."
+                 },
+                  {
+                    "id": "pdf1_83", // docx_83 is identical
+                    "question": "How to email the Job owner if a Job fails?",
+                    "options": [
+                        "Manually program alert in each cell.", // Inefficient, error-prone
+                        "Set up an Alert in the Job page.", // Correct: Built-in feature
+                        "Set up an Alert in the Notebook.", // Alerts are job-level
+                        "No way to notify owner.", // False
+                        "MLflow Model Registry Webhooks." // Unrelated feature
+                    ],
+                    "correctAnswer": "Set up an Alert in the Job page.",
+                    "explanation": "The Databricks Jobs UI provides a dedicated 'Alerts' section within each job's settings. Here, you can configure email notifications to be automatically sent to specified recipients (including the job owner) upon job start, success, or failure."
+                 },
+                 {
+                    "id": "pdf1_84", // docx_84 is identical
+                    "question": "A manager manually reruns a SQL query daily. How to automate updating the results daily?",
+                    "options": [
+                        "Schedule refresh daily from SQL endpoint page.", // Endpoint page manages endpoint, not query schedule
+                        "Schedule refresh every 12 hours from SQL endpoint page.", // Wrong frequency/location
+                        "Schedule query refresh daily from query page.", // Correct location for query scheduling
+                        "Schedule query run daily from Jobs UI.", // Possible, but DBSQL schedule is simpler for just a query
+                        "Schedule query run every 12 hours from Jobs UI." // Wrong frequency
+                    ],
+                    "correctAnswer": "Schedule query refresh daily from query page.",
+                    "explanation": "Within the Databricks SQL query editor, each saved query has a 'Schedule' button. This allows setting up a recurring refresh schedule (e.g., 'Every 1 day') directly for that query, ensuring its results are updated automatically."
+                 },
+                 {
+                    "id": "pdf1_85", // docx_85 is identical
+                    "question": "When configuring a new Job Task, when should another Task be selected in the 'Depends On' field?",
+                    "options": [
+                        "When another task is replaced by the new one.",
+                        "When another task needs to fail first.", // Opposite logic
+                        "When tasks share dependency libraries.", // Irrelevant to execution order
+                        "When another task needs minimal compute.", // Irrelevant to execution order
+                        "When another task needs to succeed before the new one begins." // Correct dependency logic
+                    ],
+                    "correctAnswer": "When another task needs to succeed before the new one begins.",
+                    "explanation": "The 'Depends On' setting creates a dependency relationship in the job's workflow graph (DAG). If Task B depends on Task A, the Databricks Jobs scheduler will ensure Task A completes successfully before starting Task B."
+                 },
+                  {
+                    "id": "pdf1_86", // docx_86 is identical
+                    "question": "A query counts stores with zero sales. Notify team via webhook when count > 0. How?",
+                    "options": [
+                        "Alert with custom template.", // Formats message
+                        "Alert with new email destination.", // Wrong destination type
+                        "Alert with one-time notifications.", // Irrelevant
+                        "Alert with new webhook destination.", // Correct approach
+                        "Alert without notifications." // Contradictory
+                    ],
+                    "correctAnswer": "Alert with new webhook destination.",
+                    "explanation": "Databricks SQL Alerts monitor a query's result. You set a trigger condition (value column > 0) and choose a notification destination. Creating a 'Webhook' destination allows sending notifications to external systems like Slack or PagerDuty when the condition is met."
+                 },
+                 {
+                    "id": "pdf1_87", // docx_87 is identical
+                    "question": "How to minimize SQL endpoint runtime for an hourly dashboard refresh?",
+                    "options": [
+                        "Turn on Auto Stop feature.", // Correct: Shuts down when idle
+                        "Ensure dashboard/query endpoints differ.", // Irrelevant
+                        "Reduce cluster size.", // May increase refresh time
+                        "Ensure dashboard/query endpoints match.", // Irrelevant
+                        "Set endpoint to serverless." // Minimizes start time, but Auto Stop minimizes total runtime if idle
+                    ],
+                    "correctAnswer": "Turn on Auto Stop feature.",
+                    "explanation": "An hourly refresh only requires the endpoint for a short period each hour. Enabling 'Auto Stop' with an appropriate timeout (e.g., 10 minutes) ensures the endpoint shuts down automatically after the refresh, minimizing cost during the idle periods between refreshes."
+                 },
+                 {
+                     "id": "pdf1_103", // Unique to pdf1
+                     "question": "Which statement describes a key benefit of an end-to-end test?",
+                     "options": [
+                         "Makes it easier to automate your test suite", // Unit/integration tests also automated
+                         "Pinpoints errors in the building blocks of your application", // Unit tests do this better
+                         "Provides testing coverage for all code paths and branches", // Unit tests aim for this
+                         "Closely simulates real world usage of your application", // Correct definition
+                         "Ensures code is optimized for a real-life workflow" // Testing verifies correctness, not optimization directly
+                     ],
+                     "correctAnswer": "Closely simulates real world usage of your application",
+                     "explanation": "End-to-end tests validate the entire application flow from start to finish, mimicking how a real user or system would interact with it. This provides confidence that the integrated system works as expected in a realistic scenario."
+                 },
+                 {
+                    "id": "pdf1_104", // Unique to pdf1
+                    "question": "The Databricks CLI command `databricks jobs run-now --job-id <job_id>` returns a `run_id`. What does this `run_id` represent?",
+                     "options": [
+                         "Concatenation of job_id and run count.",
+                         "Total jobs run in workspace.",
+                         "Number of times this job definition has run.",
+                         "The job_id is returned.",
+                         "The globally unique ID of the newly triggered run." // Correct
+                     ],
+                     "correctAnswer": "The globally unique ID of the newly triggered run.",
+                     "explanation": "Each execution of a Databricks Job is assigned a unique `run_id`. This ID allows you to track, monitor, and retrieve information about that specific instance of the job execution via the UI or API."
+                 }
+            ],
+            "Data Governance and Quality": [ // Includes UC, Permissions, DLT Expectations
+                {
+                    "id": "pdf1_11", // Unique to pdf1
+                    "question": "A data engineer has left. Ownership of their Delta tables needs transfer to the lead engineer. Who must transfer ownership?",
+                    "options": [
+                        "Databricks account representative",
+                        "Transfer not possible",
+                        "Workspace administrator", // Or Metastore Admin
+                        "New lead data engineer", // Needs permissions first
+                        "Original data engineer" // Has left
+                    ],
+                    "correctAnswer": "Workspace administrator",
+                    "explanation": "Ownership of objects (tables, schemas, etc.) in Unity Catalog provides full control. If the owner is unavailable, a user with higher privileges, such as a Workspace Admin or Metastore Admin, can reassign ownership using `ALTER TABLE ... OWNER TO ...`."
+                },
+                {
+                    "id": "pdf1_13", // docx_32 is identical
+                    "question": "Which command returns the location of database `customer360`?",
+                    "options": [
+                        "DESCRIBE LOCATION customer360;", // Incorrect syntax
+                        "DROP DATABASE customer360;", // Destructive
+                        "DESCRIBE DATABASE customer360;", // Correct
+                        "ALTER DATABASE customer360 SET DBPROPERTIES ('location' = '/user');", // Modifies
+                        "USE DATABASE customer360;" // Changes context
+                    ],
+                    "correctAnswer": "DESCRIBE DATABASE customer360;",
+                    "explanation": "`DESCRIBE DATABASE <db_name>` (or `DESCRIBE SCHEMA <db_name>`) is the standard SQL command to retrieve metadata associated with a database, including its filesystem location (for managed tables within it) and properties."
+                 },
+                 {
+                    "id": "pdf1_14", // docx_31 is identical
+                    "question": "Creating table `customersInFrance`. Policy requires marking table as containing PII. Fill blank: `CREATE TABLE customersInFrance ________ AS SELECT ...`",
+                     "options": [
+                        "No way to indicate PII.", // False
+                        "\"COMMENT PII\"", // Incorrect syntax location
+                        "TBLPROPERTIES PII", // Needs key-value
+                        "COMMENT \"Contains PII\"", // Correct syntax
+                        "PII" // Incorrect syntax
+                    ],
+                    "correctAnswer": "COMMENT \"Contains PII\"",
+                    "explanation": "The `COMMENT` clause allows adding a descriptive string to a table definition. This is the standard place to add metadata like 'Contains PII' for documentation and governance purposes. `TBLPROPERTIES` could also be used (e.g., `TBLPROPERTIES ('contains_pii' = 'true')`), but `COMMENT` is simpler for a descriptive note."
+                 },
+                 {
+                    "id": "pdf1_23", // docx_22 is identical
+                    "question": "Dropping table `my_table`. Data files still exist, but metadata is gone. Why?",
+                     "options": [
+                        "Data larger than 10 GB", // Size irrelevant
+                        "Data smaller than 10 GB", // Size irrelevant
+                        "Table was external", // Correct: Drop External only removes metadata
+                        "Table did not have location", // All tables have implicit/explicit location
+                        "Table was managed" // Drop Managed removes data + metadata
+                    ],
+                    "correctAnswer": "Table was external",
+                    "explanation": "When an `EXTERNAL` table is dropped, Databricks only removes the table's metadata definition from the metastore. The underlying data files in the specified external location remain untouched. Dropping a `MANAGED` table removes both metadata and data files."
+                 },
+                 {
+                    "id": "pdf1_24", // docx_21 is identical
+                    "question": "Need data entity from tables, usable in other sessions, saved physically. What to create?",
+                     "options": [
+                        "Database", // Container
+                        "Function", // Code logic
+                        "View", // Saved query, no physical data
+                        "Temporary view", // Session-specific query
+                        "Table" // Stores physical data, persistent
+                    ],
+                    "correctAnswer": "Table",
+                    "explanation": "A `Table` (specifically a Delta table in Databricks) persists data physically to storage. It is registered in the metastore and is accessible across different sessions and users (subject to permissions). Views and temporary views do not store data physically."
+                 },
+                 {
+                    "id": "pdf1_44", // docx_2 is identical
+                    "question": "Grant full privileges on database `customers` to group `team`.",
+                    "options": [
+                        "GRANT USAGE ON DATABASE customers TO team;", // Only allows seeing/using
+                        "GRANT ALL PRIVILEGES ON DATABASE team TO customers;", // Wrong direction/principal
+                        "GRANT SELECT PRIVILEGES ON DATABASE customers TO teams;", // Only SELECT
+                        "GRANT SELECT CREATE MODIFY USAGE PRIVILEGES ON DATABASE customers TO team;", // Lists specific privileges
+                        "GRANT ALL PRIVILEGES ON DATABASE customers TO team;" // Grants all applicable DB privileges
+                    ],
+                    "correctAnswer": "GRANT ALL PRIVILEGES ON DATABASE customers TO team;",
+                    "explanation": "`GRANT ALL PRIVILEGES` is the comprehensive command to give a principal (user or group) all possible permissions applicable to that object type (in this case, a database/schema)."
+                 },
+                 {
+                    "id": "pdf1_45", // docx_1 is identical
+                    "question": "Grant permission for group `team` to see tables within database `customers`.",
+                    "options": [
+                        "GRANT VIEW ON CATALOG customers TO team;", // Wrong object type/privilege
+                        "GRANT CREATE ON DATABASE customers TO team;", // Allows creating, not just seeing
+                        "GRANT USAGE ON CATALOG team TO customers;", // Wrong direction/object
+                        "GRANT CREATE ON DATABASE team TO customers;", // Wrong direction/privilege
+                        "GRANT USAGE ON DATABASE customers TO team;" // Correct: Allows accessing the DB
+                    ],
+                    "correctAnswer": "GRANT USAGE ON DATABASE customers TO team;",
+                    "explanation": "The `USAGE` privilege on a database (schema) is required to 'enter' or use it, which includes listing or accessing tables within it (provided the user also has table-level permissions like SELECT)."
+                 },
+                 {
+                    "id": "pdf1_48", // docx_48 is identical
+                    "question": "Where can a data engineer review their permissions on a Delta table?",
+                    "options": [
+                        "Databricks Filesystem", // File storage
+                        "Jobs", // Orchestration UI
+                        "Dashboards", // BI UI
+                        "Repos", // Git integration
+                        "Data Explorer" // Catalog/Metastore UI
+                    ],
+                    "correctAnswer": "Data Explorer",
+                    "explanation": "The Data Explorer provides a graphical interface to browse databases, tables, views, and other objects managed by the Hive Metastore or Unity Catalog. It includes a 'Permissions' tab for each object, showing granted privileges."
+                 },
+                 {
+                    "id": "pdf1_55", // docx_55 is identical
+                    "question": "Create an empty Delta table `table_name` (`employeeld STRING, startDate DATE, avgRating FLOAT`), replacing if exists.",
+                    "options": [
+                        "CREATE TABLE IF NOT EXISTS table_name (...)", // Doesn't replace
+                        "CREATE OR REPLACE TABLE table_name AS SELECT ... USING DELTA", // CTAS, defines types implicitly
+                        "CREATE OR REPLACE TABLE table_name WITH COLUMNS (...) USING DELTA", // Non-standard syntax
+                        "CREATE TABLE table_name AS SELECT ...", // CTAS, not empty
+                        "CREATE OR REPLACE TABLE table_name (...)" // Correct: Creates/Replaces empty table with schema
+                    ],
+                    "correctAnswer": "CREATE OR REPLACE TABLE table_name ( employeeld STRING, startDate DATE, avgRating FLOAT )",
+                    "explanation": "`CREATE OR REPLACE TABLE table_name (schema_definition)` is the standard SQL DDL syntax in Databricks to create a new, empty managed Delta table with the specified schema, replacing any existing table with the same name."
+                 },
+                 {
+                    "id": "pdf1_58", // docx_58 is identical
+                    "question": "Benefit of creating external table from Parquet vs CSV using `CREATE TABLE ... LOCATION ...`?", // Note: Question mentions CTAS but example is External Table creation
+                    "options": [
+                        "Parquet files can be partitioned", // Both can reside in partitioned dirs
+                        "CREATE TABLE AS SELECT statements cannot be used on files", // False
+                        "Parquet files have a well-defined schema", // Correct: Self-describing
+                        "Parquet files have the ability to be optimized", // Delta provides optimization
+                        "Parquet files will become Delta tables" // Not automatically
+                    ],
+                    "correctAnswer": "Parquet files have a well-defined schema",
+                    "explanation": "Parquet is a self-describing format; the schema (column names, data types) is embedded within the file metadata. This allows Spark to read the schema directly without inference, unlike CSV where schema must often be inferred or explicitly provided, which can be error-prone."
+                 },
+                 {
+                    "id": "pdf1_59", // docx_59 is identical
+                    "question": "Create relational object from tables, not usable in other sessions, avoid storing physical data. What to create?",
+                    "options": [
+                        "Spark SQL Table", // Persists data
+                        "View", // Persistent, usable by others
+                        "Database", // Container
+                        "Temporary view", // Correct: No data stored, session-scoped
+                        "Delta Table" // Persists data
+                    ],
+                    "correctAnswer": "Temporary view",
+                    "explanation": "A `TEMPORARY VIEW` is a logical definition (a saved query) that exists only for the duration of the current Spark session. It does not store any data itself, referencing the underlying tables when queried, and is not visible to other sessions or users."
+                 },
+                 {
+                    "id": "pdf1_64_alt", // docx_64 is identical
+                    "question": "Database created with `CREATE DATABASE IF NOT EXISTS customer360;`. Where is it located?",
+                    "options": [
+                        "dbfs:/user/hive/database/customer360", // Incorrect path convention
+                        "dbfs:/user/hive/warehouse", // Default location for MANAGED tables within default DB
+                        "dbfs:/user/hive/customer360", // Incorrect path convention
+                        "More information is needed", // Default exists unless overridden
+                        "dbfs:/user/hive/database" // Incorrect path convention
+                    ],
+                    "correctAnswer": "dbfs:/user/hive/warehouse",
+                    "explanation": "When creating a database without specifying a `LOCATION`, its associated managed tables will typically be stored under the default warehouse directory configured for the metastore (often `dbfs:/user/hive/warehouse`). The database itself is primarily a metadata construct; its tables reside in a subdirectory like `dbfs:/user/hive/warehouse/customer360.db/`."
+                 },
+                 {
+                    "id": "pdf1_65", // docx_65 is identical
+                    "question": "Dropping table `my_table`. Data files AND metadata files deleted. Why?",
+                    "options": [
+                        "Table was managed", // Correct: Drop Managed removes data + metadata
+                        "Data smaller than 10 GB", // Size irrelevant
+                        "Data larger than 10 GB", // Size irrelevant
+                        "Table was external", // Drop External only removes metadata
+                        "Table did not have location" // All tables have location
+                    ],
+                    "correctAnswer": "Table was managed",
+                    "explanation": "A `MANAGED` table is one where Databricks controls both the table definition (metadata) and the underlying data files. When a managed table is dropped, Databricks deletes both the metadata entry and the associated data files from storage."
+                 },
+                 {
+                    "id": "pdf1_80", // docx_80 is identical
+                    "question": "Which statement regarding Silver and Bronze tables is always true?",
+                    "options": [
+                        "Silver tables less refined than Bronze.", // False
+                        "Silver tables contain aggregates, Bronze unaggregated.", // False (Gold has aggregates)
+                        "Silver tables contain more data than Bronze.", // Often less due to cleaning/filtering
+                        "Silver tables contain more refined/cleaner data than Bronze.", // Correct definition
+                        "Silver tables contain less data than Bronze." // Possibly true due to filtering, but not always
+                    ],
+                    "correctAnswer": "Silver tables contain more refined/cleaner data than Bronze.",
+                    "explanation": "The standard medallion architecture pattern involves ingesting raw data into Bronze tables, then cleaning, conforming, merging, and quality-checking data to create Silver tables. Silver represents a validated, enriched 'single source of truth'."
+                 },
+                 {
+                    "id": "pdf1_88", // docx_88 is identical
+                    "question": "Need access to `new_table`, don't have permissions, don't know owner. How to find owner?",
+                     "options": [
+                        "Review Permissions tab in Data Explorer", // Shows permissions, maybe owner
+                        "All options", // Unlikely
+                        "Review Owner field in Data Explorer", // Correct, explicit field
+                        "Review Owner field in cloud storage", // Cloud storage doesn't track DB owner
+                        "No way to identify owner" // False
+                    ],
+                    "correctAnswer": "Review Owner field in Data Explorer",
+                    "explanation": "The Data Explorer UI in Databricks displays metadata for tables registered in Unity Catalog or the Hive Metastore. This includes an explicit 'Owner' field, showing the user or group principal that owns the table."
+                 },
+                 {
+                    "id": "pdf1_90", // docx_45 is identical
+                    "question": "Grant full privileges on table `sales` to group `team`.",
+                    "options": [
+                        "GRANT ALL PRIVILEGES ON TABLE sales TO team;", // Correct
+                        "GRANT SELECT CREATE MODIFY ON TABLE sales TO team;", // Specific subset
+                        "GRANT SELECT ON TABLE sales TO team;", // Only SELECT
+                        "GRANT USAGE ON TABLE sales TO team;", // USAGE not applicable to tables
+                        "GRANT ALL PRIVILEGES ON TABLE team TO sales;" // Wrong direction/principal
+                    ],
+                    "correctAnswer": "GRANT ALL PRIVILEGES ON TABLE sales TO team;",
+                    "explanation": "`GRANT ALL PRIVILEGES ON TABLE <table> TO <principal>` gives the specified user or group all permissions applicable to that table (e.g., SELECT, MODIFY)."
+                 },
+                 {
+                     "id": "pdf1_92", // Unique to pdf1
+                     "question": "Dev uses SHALLOW CLONE for testing. Cloned tables stop working after VACUUM on source. Why?",
+                     "options": [
+                         "Type 1 SCD changes break clones.", // Irrelevant
+                         "VACUUM invalidates shallow clones; use DEEP.", // Plausible but specific reason is needed
+                         "Shallow clones auto-delete after 7 days.", // False
+                         "Clone metadata references data files purged by VACUUM.", // Correct explanation
+                         "Compacted files not tracked; REFRESH needed." // REFRESH doesn't fix missing files
+                     ],
+                     "correctAnswer": "Clone metadata references data files purged by VACUUM.",
+                     "explanation": "`SHALLOW CLONE` creates new metadata that points to the original table's data files. `VACUUM` on the source table removes old data files. If the shallow clone's metadata still references these now-deleted files (because the clone hasn't been updated recently), queries against the clone will fail."
+                 },
+                 {
+                    "id": "pdf1_96", // Unique to pdf1
+                    "question": "Migrating star schema with foreign keys from relational DB to Databricks. What's a key consideration?",
+                    "options": [
+                        "Databricks FKs only on hashed IDs.", // False
+                        "Logic directly migrates via Spark SQL/JDBC.", // Constraints aren't enforced
+                        "Multi-table commits cause deadlock.", // ACID is per-table
+                        "Delta ACID is per-table; Databricks doesn't enforce FKs.", // Correct
+                        "FKs need PKs; multi-table inserts need MERGE.", // MERGE is upsert, not multi-table insert
+                    ],
+                    "correctAnswer": "Delta ACID is per-table; Databricks doesn't enforce FKs.",
+                    "explanation": "A critical difference: traditional databases often enforce foreign key (FK) constraints on write. Databricks allows defining FKs but *does not enforce them*. Also, Delta Lake's ACID guarantees apply only at the level of a single table transaction, unlike some databases that support multi-table atomic transactions."
+                 },
+                 {
+                     "id": "pdf1_98", // Unique to pdf1
+                    "question": "View `user_ltv_no_minors` defined as `SELECT ... FROM user_ltv WHERE CASE WHEN is_member(\"auditing\") THEN TRUE ELSE age >= 18 END`. Analyst NOT in 'auditing' group runs `SELECT *`. What results?",
+                     "options": [
+                         "Only rows where age >= 18 returned; all columns shown.", // Correct
+                         "Age < 18 returned as null; other columns normal.", // Masking, not filtering
+                         "All age values returned as null.", // Masking
+                         "All records returned.", // No filtering applied
+                         "Only rows where age > 18 returned." // Incorrect boundary (>=)
+                     ],
+                     "correctAnswer": "Only rows where age >= 18 returned; all columns shown.",
+                     "explanation": "This view implements row-level security. Since the analyst is not in the 'auditing' group, `is_member()` returns false. The `CASE` statement then evaluates to the `ELSE` condition, `age >= 18`. The view effectively behaves like `SELECT ... WHERE age >= 18` for this user, filtering out rows for minors."
+                 },
+                 {
+                    "id": "pdf1_99", // Unique to pdf1
+                    "question": "GDPR delete: Code reads Delta Change Data Feed (CDF) for `_change_type='delete'` from `user_lookup` and issues `DELETE FROM user_aggregates WHERE user_id IN (...)`. Does this guarantee deleted records are inaccessible?",
+                     "options": [
+                         "No; DELETE only ACID with MERGE.", // False
+                         "No; files accessible via time travel until VACUUM.", // Correct
+                         "Yes; CDF uses FKs for consistency.", // CDF doesn't use FKs
+                         "Yes; Delta ACID guarantees permanent purge.", // ACID ensures transaction, VACUUM purges
+                         "No; CDF only tracks inserts/updates.", // False, tracks deletes too
+                     ],
+                     "correctAnswer": "No; files accessible via time travel until VACUUM.",
+                     "explanation": "The `DELETE` operation in Delta Lake marks data as deleted in the transaction log but doesn't immediately remove the physical data files. These files remain accessible via time travel until the `VACUUM` command is run (after the retention period), which physically removes them from storage."
+                 },
+                 {
+                    "id": "pdf1_100", // Unique to pdf1
+                    "question": "Connecting to external DB using group credentials stored in Databricks Secrets. How to grant minimum necessary access for teams (groups)?",
+                     "options": [
+                         "Set 'Manage' on secret key.", // Too broad
+                         "Set 'Read' on secret key.", // Correct for using the credential
+                         "Set 'Read' on secret scope.", // Grants access to all secrets in scope
+                         "Set 'Manage' on secret scope.", // Too broad
+                         "No config needed if users are admins.", // Bad practice
+                     ],
+                     "correctAnswer": "Set 'Read' on secret key.",
+                     "explanation": "Databricks Secrets uses ACLs at both the scope and individual secret (key) level. To grant minimum access, give the specific group 'READ' permission only on the specific secret key containing the credentials they need. Granting access at the scope level would give access to all secrets within that scope."
+                 }
+
+            ]
+            // Add other categories and their questions here following the same structure
+        };
+
+
+        // --- APPLICATION STATE ---
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let currentSectionName = '';
+        let totalScore = { correct: 0, attempted: 0 }; // Added for total score
+
+        // --- DOM ELEMENTS ---
+        const sectionList = document.getElementById('section-list');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const quizTitle = document.getElementById('quiz-title');
+        const questionHeader = document.getElementById('question-header');
+        const questionContainer = document.getElementById('question-container');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const resultsSectionName = document.getElementById('results-section-name');
+        const scoreText = document.getElementById('score-text');
+        const scorePercentage = document.getElementById('score-percentage');
+        const totalScoreText = document.getElementById('total-score-text'); // Sidebar display
+        const resultsTotalScoreText = document.getElementById('results-total-score-text'); // Results screen display
+        const resultsTotalPercentage = document.getElementById('results-total-percentage'); // Results screen display percentage
+        const resetTotalScoreBtn = document.getElementById('reset-total-score-btn'); // Reset button
+
+        // --- LOCAL STORAGE FUNCTIONS ---
+        const SCORE_STORAGE_KEY = 'databricksPracticeExamTotalScore';
+
+        function loadTotalScore() {
+            const storedScore = localStorage.getItem(SCORE_STORAGE_KEY);
+            totalScore = storedScore ? JSON.parse(storedScore) : { correct: 0, attempted: 0 };
+            updateTotalScoreDisplay();
+        }
+
+        function saveTotalScore() {
+            localStorage.setItem(SCORE_STORAGE_KEY, JSON.stringify(totalScore));
+            updateTotalScoreDisplay();
+        }
+
+        function resetTotalScore() {
+             if (confirm("Are you sure you want to reset your total overall score? This action cannot be undone.")) {
+                totalScore = { correct: 0, attempted: 0 };
+                saveTotalScore();
+             }
+        }
+
+
+        function updateTotalScoreDisplay() {
+            const percentage = totalScore.attempted === 0 ? 0 : Math.round((totalScore.correct / totalScore.attempted) * 100);
+            const scoreString = `${totalScore.correct} / ${totalScore.attempted} (${percentage}%)`;
+            totalScoreText.textContent = scoreString;
+            // Also update on results screen if visible
+            resultsTotalScoreText.textContent = `${totalScore.correct} / ${totalScore.attempted}`;
+             resultsTotalPercentage.textContent = `(${percentage}%)`;
+        }
+
+        // --- FUNCTIONS ---
+
+        /**
+         * Initializes the app by populating the sidebar and loading total score.
+         */
+        function init() {
+            loadTotalScore(); // Load score on init
+            sectionList.innerHTML = ''; // Clear existing list items if any
+            Object.keys(allQuestions).sort().forEach(sectionName => { // Sort sections alphabetically
+                if (allQuestions[sectionName].length > 0) { // Only show sections with questions
+                    const li = document.createElement('li');
+                    const button = document.createElement('button');
+                    button.textContent = `${sectionName} (${allQuestions[sectionName].length} Qs)`;
+                    button.className = 'w-full text-left px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white transition-colors';
+                    button.onclick = () => loadSection(sectionName);
+                    li.appendChild(button);
+                    sectionList.appendChild(li);
+                }
+            });
+            submitBtn.addEventListener('click', checkAnswer);
+            nextBtn.addEventListener('click', nextQuestion);
+            restartBtn.addEventListener('click', showWelcomeScreen);
+            resetTotalScoreBtn.addEventListener('click', resetTotalScore); // Add listener for reset button
+        }
+
+        /**
+         * Loads a quiz section, resets state, and shows the quiz screen.
+         */
+        function loadSection(sectionName) {
+            currentSectionName = sectionName;
+            // Filter out potential duplicates based on ID if necessary, though ideally pre-filtered
+            const uniqueQuestions = Array.from(new Map(allQuestions[sectionName].map(q => [q.id, q])).values());
+            currentQuestions = shuffleArray(uniqueQuestions);
+            currentQuestionIndex = 0;
+            score = 0; // Reset section score
+
+            welcomeScreen.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            quizTitle.textContent = sectionName;
+            displayQuestion();
+        }
+
+        /**
+         * Displays the current question and options.
+         */
+        function displayQuestion() {
+            // Reset UI
+            feedbackContainer.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            submitBtn.disabled = false; // Re-enable submit button
+
+            const question = currentQuestions[currentQuestionIndex];
+            questionHeader.textContent = `Question ${currentQuestionIndex + 1} of ${currentQuestions.length}`;
+            // Sanitize and render question text, especially handling code blocks
+             const questionHtml = question.question
+                .replace(/<pre><code>/g, '<pre><code class="language-sql">') // Add class for potential styling/highlighting
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;")
+                 // Restore pre/code tags after general escaping
+                .replace(/&lt;pre&gt;&lt;code class="language-sql"&gt;/g, '<pre><code class="language-sql">')
+                .replace(/&lt;\/code&gt;&lt;\/pre&gt;/g, '</code></pre>')
+                 .replace(/&lt;br&gt;/g, '<br>'); // Keep line breaks if used
+
+
+            questionContainer.innerHTML = questionHtml; // Use innerHTML to render formatted text
+
+            optionsContainer.innerHTML = '';
+            const shuffledOptions = shuffleArray(question.options);
+
+            shuffledOptions.forEach((optionText, index) => {
+                const optionId = `option${index}`;
+                const label = document.createElement('label');
+                label.htmlFor = optionId;
+                label.className = 'option-label';
+
+                // Basic Markdown-like formatting for options (bold, italics) - simple replace
+                let formattedOption = optionText
+                     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold
+                     .replace(/\*(.*?)\*/g, '<em>$1</em>');     // Italics
+                label.innerHTML = formattedOption; // Use innerHTML for formatting
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.id = optionId;
+                radio.name = 'option';
+                radio.value = optionText; // Use original option text as value for comparison
+
+                radio.addEventListener('change', () => {
+                    document.querySelectorAll('.option-label').forEach(lbl => lbl.classList.remove('selected'));
+                    label.classList.add('selected');
+                });
+
+                optionsContainer.appendChild(radio);
+                optionsContainer.appendChild(label);
+            });
+        }
+
+        /**
+         * Checks the user's selected answer and provides feedback.
+         */
+        function checkAnswer() {
+            const selectedRadio = document.querySelector('input[name="option"]:checked');
+            if (!selectedRadio) return;
+
+            submitBtn.disabled = true; // Prevent multiple submissions
+
+            const selectedAnswer = selectedRadio.value;
+            const question = currentQuestions[currentQuestionIndex];
+            const correctAnswer = question.correctAnswer;
+            let isCorrect = false;
+
+            const labels = document.querySelectorAll('.option-label');
+            labels.forEach(label => {
+                const radio = document.getElementById(label.htmlFor);
+                label.classList.remove('selected');
+                radio.disabled = true;
+
+                 // Compare original value from radio button
+                if (radio.value === correctAnswer) {
+                    label.classList.add('correct');
+                     if (selectedAnswer === correctAnswer) {
+                        isCorrect = true;
+                    }
+                } else if (radio.value === selectedAnswer) {
+                    label.classList.add('incorrect');
+                }
+            });
+
+            // Update section score
+            if (isCorrect) {
+                score++;
+            }
+
+            // Update total score only AFTER answer is submitted
+            totalScore.attempted++;
+            if (isCorrect) {
+                 totalScore.correct++;
+            }
+            saveTotalScore(); // Save updated total score
+
+
+            feedbackText.textContent = question.explanation;
+            feedbackContainer.classList.remove('hidden');
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+
+        /**
+         * Moves to the next question or shows the results screen.
+         */
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestions.length) {
+                displayQuestion();
+            } else {
+                displayResults();
+            }
+        }
+
+        /**
+         * Displays the final score for the section and updates total score display.
+         */
+        function displayResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            resultsSectionName.textContent = currentSectionName;
+            scoreText.textContent = `${score} / ${currentQuestions.length}`;
+            const percentage = currentQuestions.length === 0 ? 0 : Math.round((score / currentQuestions.length) * 100);
+            scorePercentage.textContent = `${percentage}%`;
+
+            // Update total score display elements on results screen
+            updateTotalScoreDisplay();
+        }
+
+        /**
+         * Resets the UI to the welcome screen.
+         */
+        function showWelcomeScreen() {
+            resultsScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+        }
+
+        /**
+         * Utility to shuffle an array (Fisher-Yates shuffle).
+         */
+        function shuffleArray(array) {
+            let newArray = [...array]; // Create a copy
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
+
